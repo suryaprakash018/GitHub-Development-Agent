@@ -25,6 +25,7 @@ def get_llm_provider(config: AppConfig) -> LLMProvider:
         return GroqProvider(
             api_key=config.ai.groq_api_key,
             model_name=config.ai.groq_model,
+            max_tokens=config.ai.groq_max_tokens,
             max_retries=config.operational_mode.max_retries,
         )
 

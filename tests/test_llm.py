@@ -384,3 +384,237 @@ def test_is_llm_configured_handles_gemini_and_groq():
 
     cfg.ai.groq_api_key = None
     assert cfg.is_llm_configured() is False
+
+
+def test_groq_custom_and_env_max_tokens(monkeypatch):
+    """Confirms GroqProvider respects custom max_tokens and GROQ_MAX_TOKENS env variable."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    monkeypatch.delenv("GROQ_MAX_TOKENS", raising=False)
+    p1 = GroqProvider(api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile")
+    assert p1.max_tokens == 1000
+
+    p2 = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_tokens=500
+    )
+    assert p2.max_tokens == 500
+
+    monkeypatch.setenv("GROQ_MAX_TOKENS", "750")
+    p3 = GroqProvider(api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile")
+    assert p3.max_tokens == 750
+
+
+def test_groq_passes_max_tokens_to_completions(monkeypatch):
+    """Confirms max_tokens is passed to chat.completions.create for text and structured."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_tokens=600
+    )
+    mock_choice = MagicMock()
+    mock_choice.message.content = "output text"
+    mock_resp = MagicMock(choices=[mock_choice])
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.return_value = mock_resp
+
+    provider.generate_text("test prompt")
+    assert provider.client.chat.completions.create.call_args[1]["max_tokens"] == 600
+
+    mock_choice.message.content = '{"task_id": "01", "summary": "s", "target_files": []}'
+    provider.generate_structured("test prompt", schema=SampleTaskPlan)
+    assert provider.client.chat.completions.create.call_args[1]["max_tokens"] == 600
+
+
+def test_groq_unresolvable_token_limit_fails_fast(monkeypatch):
+    """Confirms requests exceeding model TPM allocation fail fast without retrying."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    err = Exception(
+        "Rate limit reached for model on tokens per minute (TPM): Limit 1000, Used 0, Requested 2048. Please try again in 1m14s."
+    )
+    provider.client.chat.completions.create.side_effect = err
+
+    with pytest.raises(LLMProviderError, match="Groq token limit unresolvable"):
+        provider.generate_text("large prompt")
+
+    assert provider.client.chat.completions.create.call_count == 1
+
+
+def test_groq_context_length_exceeded_fails_fast(monkeypatch):
+    """Confirms context length exceeded errors fail fast without retrying."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    err = Exception("400 context_length_exceeded: maximum context length is 4096 tokens")
+    provider.client.chat.completions.create.side_effect = err
+
+    with pytest.raises(LLMProviderError, match="Groq token limit unresolvable"):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    assert provider.client.chat.completions.create.call_count == 1
+
+
+def test_groq_structured_extracts_markdown_and_prose(monkeypatch):
+    """Confirms structured generation extracts JSON from markdown fences and prose."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile")
+    mock_choice = MagicMock()
+    mock_choice.message.content = (
+        "Here is the result:\n```json\n"
+        '{"task_id": "fenced_01", "summary": "Extracted", "target_files": ["f.py"]}\n'
+        "```\nHope that helps!"
+    )
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.return_value = MagicMock(choices=[mock_choice])
+
+    plan = provider.generate_structured("prompt", schema=SampleTaskPlan)
+    assert plan.task_id == "fenced_01"
+    assert plan.summary == "Extracted"
+    assert plan.target_files == ["f.py"]
+
+
+def test_groq_structured_malformed_json_bounded_retries(monkeypatch):
+    """Confirms malformed JSON output is bounded to max 2 retries and fails fast."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    mock_choice = MagicMock()
+    mock_choice.message.content = "Definitely Not Valid JSON { unclosed"
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.return_value = MagicMock(choices=[mock_choice])
+
+    with pytest.raises(LLMProviderError, match="output failed schema validation after 2 attempts"):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    assert provider.client.chat.completions.create.call_count == 2
+
+
+def test_groq_structured_malformed_json_recovers_on_retry(monkeypatch):
+    """Confirms structured generation succeeds if second attempt fixes malformed JSON."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    mock_choice_bad = MagicMock(message=MagicMock(content="broken json {"))
+    mock_choice_good = MagicMock(
+        message=MagicMock(
+            content='{"task_id": "recovered_01", "summary": "Fixed", "target_files": []}'
+        )
+    )
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.side_effect = [
+        MagicMock(choices=[mock_choice_bad]),
+        MagicMock(choices=[mock_choice_good]),
+    ]
+
+    plan = provider.generate_structured("prompt", schema=SampleTaskPlan)
+    assert plan.task_id == "recovered_01"
+    assert provider.client.chat.completions.create.call_count == 2
+
+
+def test_groq_tpm_under_limit_retries_and_succeeds(monkeypatch):
+    """Confirms TPM error where Requested <= Limit is treated as temporary and retries successfully."""
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=3
+    )
+    provider.client = MagicMock()
+
+    tpm_err = Exception(
+        "429 Rate limit reached for model on tokens per minute (TPM): Limit 6000, Used 5500, Requested 1000. Request exceeds the limit. Please try again in 5s."
+    )
+    mock_choice = MagicMock()
+    mock_choice.message.content = "recovered result"
+    provider.client.chat.completions.create.side_effect = [
+        tpm_err,
+        MagicMock(choices=[mock_choice]),
+    ]
+
+    res = provider.generate_text("test")
+    assert res == "recovered result"
+    assert provider.client.chat.completions.create.call_count == 2
+
+
+def test_groq_transient_rate_limit_bounded_to_max_retries(monkeypatch):
+    """Confirms persistent transient rate limits fail after exactly max_retries attempts."""
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=3
+    )
+    provider.client = MagicMock()
+
+    transient_err = Exception("429 Rate limit reached on RPM. Please try again in 1s.")
+    provider.client.chat.completions.create.side_effect = transient_err
+
+    with pytest.raises(LLMProviderError, match="Groq generate_text failed after 3 attempts"):
+        provider.generate_text("test")
+
+    assert provider.client.chat.completions.create.call_count == 3
+
+
+def test_groq_retry_delays_are_bounded():
+    """Confirms retry delays never exceed the maximum ceiling of 30.0 seconds."""
+    # try again in 120s
+    err_long_sec = Exception("429 Rate limit. Please try again in 120s.")
+    delay1 = GroqProvider._extract_retry_delay(err_long_sec, attempt=1)
+    assert delay1 == 30.0
+
+    # try again in 5m30s
+    err_min = Exception("429 Rate limit. Please try again in 5m30s.")
+    delay2 = GroqProvider._extract_retry_delay(err_min, attempt=1)
+    assert delay2 == 30.0
+
+    # 503 high attempt
+    err_503 = Exception("503 Service Unavailable")
+    delay3 = GroqProvider._extract_retry_delay(err_503, attempt=10)
+    assert delay3 == 30.0
+
+    # exponential backoff high attempt
+    err_generic = Exception("Network timeout")
+    delay4 = GroqProvider._extract_retry_delay(err_generic, attempt=10)
+    assert delay4 == 30.0
+
+
+def test_get_llm_provider_wires_groq_max_tokens_propagation():
+    """Confirms get_llm_provider propagates groq_max_tokens to GroqProvider without altering Gemini."""
+    config = AppConfig()
+    config.ai.provider = "groq"
+    config.ai.groq_api_key = "gsk_dummy_mock_key"
+    config.ai.groq_model = "llama-3.3-70b-versatile"
+    config.ai.groq_max_tokens = 500
+
+    provider = get_llm_provider(config)
+    assert isinstance(provider, GroqProvider)
+    assert provider.max_tokens == 500
+
+    # Gemini provider ignores groq_max_tokens and maintains default behaviour
+    config_gemini = AppConfig()
+    config_gemini.ai.provider = "gemini"
+    config_gemini.ai.gemini_api_key = "gemini_dummy_key"
+    gemini_prov = get_llm_provider(config_gemini)
+    assert isinstance(gemini_prov, GeminiProvider)
+    assert not hasattr(gemini_prov, "groq_max_tokens")
+
+
+def test_groq_structured_error_redacts_credentials(monkeypatch):
+    """Confirms structured generation redacts credentials from unexpected exceptions."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_token_12345")
+    secret_key = "gsk_secret_token_12345"
+    provider = GroqProvider(api_key=secret_key, model_name="llama-3.3-70b-versatile", max_retries=1)
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.side_effect = Exception(
+        f"API failed with authorization bearer {secret_key}"
+    )
+
+    with pytest.raises(LLMProviderError) as exc_info:
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    err_str = str(exc_info.value)
+    assert secret_key not in err_str
+    assert "[REDACTED_SECRET]" in err_str

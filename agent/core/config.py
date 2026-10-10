@@ -35,6 +35,7 @@ class AIConfig(BaseModel):
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
     groq_model: str | None = None
+    groq_max_tokens: int = 1000
 
 
 class RepositoryConfig(BaseModel):
@@ -76,6 +77,7 @@ class AppConfig(BaseSettings):
     gemini_model: str | None = Field(default=None, alias="GEMINI_MODEL")
     groq_api_key: str | None = Field(default=None, alias="GROQ_API_KEY")
     groq_model: str | None = Field(default=None, alias="GROQ_MODEL")
+    groq_max_tokens: int | None = Field(default=None, alias="GROQ_MAX_TOKENS")
     dry_run: bool | None = Field(default=None, alias="DRY_RUN")
     auto_commit: bool | None = Field(default=None, alias="AUTO_COMMIT")
     auto_push: bool | None = Field(default=None, alias="AUTO_PUSH")
@@ -103,6 +105,8 @@ class AppConfig(BaseSettings):
             self.ai.groq_api_key = self.groq_api_key
         if self.groq_model:
             self.ai.groq_model = self.groq_model
+        if self.groq_max_tokens is not None:
+            self.ai.groq_max_tokens = self.groq_max_tokens
         if self.thinking_level:
             self.ai.thinking_level = self.thinking_level
         if self.dry_run is not None:

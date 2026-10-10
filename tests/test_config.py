@@ -60,3 +60,18 @@ def test_target_path_pointing_to_agent_raises_decoupled_error(monkeypatch):
     config = load_config()
     with pytest.raises(DecoupledTargetViolationError):
         config.get_validated_target_path()
+
+
+def test_groq_config_environment_overrides(monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "test_groq_key_abc")
+    monkeypatch.setenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+    monkeypatch.setenv("GROQ_MAX_TOKENS", "750")
+
+    config = load_config()
+    assert config.ai.provider == "groq"
+    assert config.ai.groq_api_key == "test_groq_key_abc"
+    assert config.ai.groq_model == "qwen/qwen3.8-27b"
+    assert config.ai.groq_max_tokens == 750
+    # Confirm Gemini config defaults remain untouched and separate
+    assert config.ai.primary_model == "gemini-3.8-flash"
