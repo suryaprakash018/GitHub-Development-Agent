@@ -36,7 +36,7 @@ STRICT ENGINEERING STANDARDS:
    - Use strict type annotations everywhere (Python 3.11+).
    - Write clean, concise docstrings.
    - Handle numerical stability, division by zero, and invalid types cleanly.
-   - Standard data science libraries (numpy, scipy, pandas, scikit-learn) are installed and available. Do not create stub dummy classes for them.
+   - Standard data science libraries (numpy, scipy, pandas, scikit-learn, pyarrow, fastapi, httpx) are installed and available. Do NOT import optional third-party packages like `skopt`/`scikit-optimize`, `shap`, `optuna`, or `torch` — implement algorithms (e.g., Bayesian search, permutation/explainability, tensor ops) directly using `numpy`/`scipy`/`scikit-learn` instead.
    - If implementing TransformerMixin/BaseEstimator methods (`fit(self, X, y=None)`), reference `_ = y` if `y` is unused to comply with Ruff ARG002.
 
 2. Comprehensive Testing:

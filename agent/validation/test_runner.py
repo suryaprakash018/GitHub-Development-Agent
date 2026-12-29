@@ -59,7 +59,7 @@ class TestRunner:
 
     def run_tests(self, test_paths: list[str] | None = None) -> TestRunResult:
         """Executes pytest against specified test paths or the entire test suite."""
-        cmd = [sys.executable, "-m", "pytest", "-v"]
+        cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short"]
         if self._should_neutralize_cov_flags():
             logger.info(
                 "pytest-cov is not installed in the active environment. "
@@ -94,7 +94,7 @@ class TestRunner:
                 logger.warning(
                     "Pytest failed due to unrecognized --cov arguments. Retrying test execution with addopts override."
                 )
-                retry_cmd = [sys.executable, "-m", "pytest", "-v", "-o", "addopts="]
+                retry_cmd = [sys.executable, "-m", "pytest", "-v", "--tb=short", "-o", "addopts="]
                 if test_paths:
                     retry_cmd.extend(test_paths)
                 res = subprocess.run(
