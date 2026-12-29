@@ -391,7 +391,7 @@ def test_groq_custom_and_env_max_tokens(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
     monkeypatch.delenv("GROQ_MAX_TOKENS", raising=False)
     p1 = GroqProvider(api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile")
-    assert p1.max_tokens == 1000
+    assert p1.max_tokens == 4000
 
     p2 = GroqProvider(
         api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_tokens=500
@@ -618,3 +618,139 @@ def test_groq_structured_error_redacts_credentials(monkeypatch):
     err_str = str(exc_info.value)
     assert secret_key not in err_str
     assert "[REDACTED_SECRET]" in err_str
+
+
+def test_groq_json_validate_failed_bounded_retries(monkeypatch):
+    """Confirms server-side json_validate_failed errors are bounded to max 2 attempts and do not sleep."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    json_val_err = Exception("400 BadRequest: json_validate_failed: failed to validate JSON")
+    provider.client.chat.completions.create.side_effect = json_val_err
+
+    with pytest.raises(
+        LLMProviderError, match="server-side JSON validation failed after 2 attempts"
+    ):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    assert provider.client.chat.completions.create.call_count == 2
+
+
+def test_groq_maximum_completion_tokens_fails_fast(monkeypatch):
+    """Confirms completion token truncation fails fast on attempt 1 without repeating identical requests."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    trunc_err = Exception(
+        "400 BadRequest: Maximum completion tokens reached before valid JSON was generated"
+    )
+    provider.client.chat.completions.create.side_effect = trunc_err
+
+    with pytest.raises(LLMProviderError, match="Groq token limit unresolvable"):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    assert provider.client.chat.completions.create.call_count == 1
+
+
+def test_groq_json_validate_failed_redacts_credentials(monkeypatch):
+    """Confirms credentials are redacted when server-side JSON validation fails."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_json_key_999")
+    secret_key = "gsk_secret_json_key_999"
+    provider = GroqProvider(api_key=secret_key, model_name="llama-3.3-70b-versatile", max_retries=1)
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.side_effect = Exception(
+        f"400 json_validate_failed with auth {secret_key}"
+    )
+
+    with pytest.raises(LLMProviderError) as exc_info:
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    err_str = str(exc_info.value)
+    assert secret_key not in err_str
+    assert "[REDACTED_SECRET]" in err_str
+
+
+def test_groq_json_validate_failed_with_max_completion_tokens_fails_fast(monkeypatch):
+    """Confirms json_validate_failed due to max completion tokens reached fails fast immediately."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    trunc_err = Exception(
+        "400 BadRequest: json_validate_failed: max completion tokens reached before generating a valid document"
+    )
+    provider.client.chat.completions.create.side_effect = trunc_err
+
+    with pytest.raises(LLMProviderError, match="Groq token limit unresolvable"):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    # Must fail fast on attempt 1 without retrying
+    assert provider.client.chat.completions.create.call_count == 1
+
+
+def test_groq_tpm_under_limit_transient_rate_limit_with_seconds_delay(monkeypatch):
+    """Confirms TPM limit where Requested <= Limit (e.g. Limit 1000, Used 859, Requested 1000) is transient."""
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=3
+    )
+    provider.client = MagicMock()
+
+    tpm_err = Exception(
+        "Rate limit reached for model on tokens per minute (TPM): Limit 1000, Used 859, Requested 1000. Please try again in 51.54s."
+    )
+    mock_choice = MagicMock()
+    mock_choice.message.content = (
+        '{"task_id": "recovered_tpm", "summary": "ok", "target_files": []}'
+    )
+    provider.client.chat.completions.create.side_effect = [
+        tpm_err,
+        MagicMock(choices=[mock_choice]),
+    ]
+
+    res = provider.generate_structured("test", schema=SampleTaskPlan)
+    assert res.task_id == "recovered_tpm"
+    # Retried and succeeded on attempt 2
+    assert provider.client.chat.completions.create.call_count == 2
+
+
+def test_groq_json_validate_failed_empty_failed_generation_fails_fast(monkeypatch):
+    """Confirms json_validate_failed with empty failed_generation fails fast immediately without retrying identical rejected request."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=5
+    )
+    provider.client = MagicMock()
+    empty_failed_gen_err = Exception(
+        "Error code: 400 - {'error': {'message': \"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}"
+    )
+    provider.client.chat.completions.create.side_effect = empty_failed_gen_err
+
+    with pytest.raises(LLMProviderError, match="empty failed_generation"):
+        provider.generate_structured("prompt", schema=SampleTaskPlan)
+
+    # Must fail fast on attempt 1 without retrying
+    assert provider.client.chat.completions.create.call_count == 1
+
+
+def test_groq_generate_text_finish_reason_length_raises_error(monkeypatch):
+    """Confirms GroqProvider raises LLMProviderError when output is truncated due to token limit (finish_reason='length')."""
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_mock_dummy_key")
+    provider = GroqProvider(
+        api_key="gsk_mock_dummy_key", model_name="llama-3.3-70b-versatile", max_retries=1
+    )
+    mock_choice = MagicMock()
+    mock_choice.message.content = "incomplete code..."
+    mock_choice.finish_reason = "length"
+    mock_response = MagicMock(choices=[mock_choice])
+    provider.client = MagicMock()
+    provider.client.chat.completions.create.return_value = mock_response
+
+    with pytest.raises(LLMProviderError, match="Groq output was truncated"):
+        provider.generate_text("generate long file")

@@ -94,7 +94,7 @@ class LinterRunner:
         if file_paths is not None and not py_files:
             return True
 
-        fix_cmd = [sys.executable, "-m", "ruff", "check", "--select", "I", "--fix"]
+        fix_cmd = [sys.executable, "-m", "ruff", "check", "--fix"]
         fmt_cmd = [sys.executable, "-m", "ruff", "format"]
         if py_files:
             fix_cmd.extend(py_files)

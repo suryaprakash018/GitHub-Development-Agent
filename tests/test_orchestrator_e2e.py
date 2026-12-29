@@ -17,7 +17,12 @@ from agent.state.models import (
     TaskExecutionRecord,
     TaskStatus,
 )
-from agent.synthesis.models import GeneratedFile, ImplementationPlan, RemediationPlan
+from agent.synthesis.models import (
+    ConciseRemediationPlan,
+    GeneratedFile,
+    ImplementationPlan,
+    RemediationPlan,
+)
 
 
 def _init_test_git_repo(path):
@@ -42,8 +47,9 @@ def _init_test_git_repo(path):
     subprocess.run(["git", "commit", "-m", "chore: bootstrap portfolio"], cwd=path, check=True)
 
 
-def test_orchestrator_dry_run_full_cycle(tmp_path):
+def test_orchestrator_dry_run_full_cycle(monkeypatch, tmp_path):
     """Verifies complete autonomous pipeline with 100% clean rollback in DRY_RUN mode."""
+    monkeypatch.setenv("AGENT_STATE_DIR", str(tmp_path / "state"))
     target_repo = tmp_path / "External-AI-Portfolio"
     target_repo.mkdir()
     _init_test_git_repo(target_repo)
@@ -112,7 +118,7 @@ def test_orchestrator_dry_run_full_cycle(tmp_path):
 
     def _mock_structured(prompt, schema=None, **kwargs):
         target_schema = schema or kwargs.get("schema")
-        if target_schema == RemediationPlan:
+        if target_schema in (RemediationPlan, ConciseRemediationPlan):
             return mock_remediation
         elif target_schema == SemanticCommitMessage:
             return mock_commit
@@ -227,7 +233,7 @@ def test_orchestrator_quality_gate_failure_aborts_without_commit(tmp_path):
 
     def _mock_failing(prompt, schema=None, **kwargs):
         target_schema = schema or kwargs.get("schema")
-        if target_schema == RemediationPlan:
+        if target_schema in (RemediationPlan, ConciseRemediationPlan):
             return failing_remediation
         return failing_plan
 
@@ -307,3 +313,89 @@ def test_windows_scheduler_command_builder():
     assert "--scheduled" in " ".join(cmd)
     # Ensure it does NOT run the task upon registration
     assert "/run" not in cmd
+
+
+def test_orchestrator_live_atomic_commits(monkeypatch, tmp_path):
+    """Live mode splits implementation and test files into clean, separate atomic commits."""
+    monkeypatch.setenv("AGENT_STATE_DIR", str(tmp_path / "state"))
+    target_repo = tmp_path / "External-AI-Portfolio"
+    target_repo.mkdir()
+    _init_test_git_repo(target_repo)
+
+    config = AppConfig()
+    config.repository.target_path = str(target_repo)
+    config.operational_mode.dry_run = False
+    config.operational_mode.auto_commit = True
+    config.operational_mode.auto_push = False
+
+    mock_llm = MagicMock(spec=LLMProvider)
+    mock_plan = ImplementationPlan(
+        task_id="task_ms_ds_01_01",
+        summary="Vectorized outlier detector",
+        files=[
+            GeneratedFile(
+                relative_path="src/data_science/ds_01_feature_eng/ds_01_01.py",
+                content=(
+                    "class OutlierDetector:\n"
+                    "    '''Vectorized detector with bounds checking.'''\n\n"
+                    "    def detect_iqr(self, values: list[float]) -> list[bool]:\n"
+                    "        '''Detects numerical outliers via IQR.'''\n"
+                    "        if not values:\n"
+                    "            return []\n"
+                    "        return [x > 100.0 for x in values]\n"
+                ),
+                description="Core detector module",
+            ),
+            GeneratedFile(
+                relative_path="tests/data_science/ds_01_feature_eng/test_ds_01_01.py",
+                content=(
+                    "from src.data_science.ds_01_feature_eng.ds_01_01 import OutlierDetector\n\n\n"
+                    "def test_detector_valid() -> None:\n"
+                    "    detector = OutlierDetector()\n"
+                    "    values = [1.0, 2.0, 150.0]\n"
+                    "    result = detector.detect_iqr(values)\n"
+                    "    assert result == [False, False, True]\n\n\n"
+                    "def test_detector_empty() -> None:\n"
+                    "    detector = OutlierDetector()\n"
+                    "    assert detector.detect_iqr([]) == []\n"
+                ),
+                description="Detector tests",
+            ),
+        ],
+    )
+
+    mock_commit = SemanticCommitMessage(
+        subject="feat(data_science): add vectorized outlier detector",
+        body="Vectorized IQR outlier detector.",
+        key_changes=["- OutlierDetector class introduced"],
+        validation_summary="Pytest: 2 passed, Ruff clean",
+        footer="Milestone-ID: ms_ds_01_01",
+        formatted_message="feat(data_science): add vectorized outlier detector\n\nBody",
+    )
+
+    def _mock_structured(prompt, schema=None, **kwargs):
+        target_schema = schema or kwargs.get("schema")
+        if target_schema == SemanticCommitMessage:
+            return mock_commit
+        return mock_plan
+
+    mock_llm.generate_structured.side_effect = _mock_structured
+
+    orchestrator = AutonomousDevelopmentOrchestrator(config=config, llm_provider=mock_llm)
+    result = orchestrator.run(force_dry_run=False)
+
+    assert result.status == "SUCCESS"
+    assert result.committed is True
+    assert result.pushed is False
+    assert len(result.details["commit_hashes"]) == 2
+
+    log_out = subprocess.run(
+        ["git", "log", "-n", "3", "--pretty=format:%s"],
+        cwd=target_repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    assert log_out[0].startswith("test(data_science): add unit tests for")
+    assert log_out[1] == "feat(data_science): add vectorized outlier detector"
+    assert log_out[2] == "chore: bootstrap portfolio"

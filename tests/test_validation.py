@@ -89,3 +89,68 @@ def test_linter_runner_non_python_files_skipped(tmp_path):
 
     fmt_res = linter.format_files(["README.md", ".gitignore"])
     assert fmt_res is True
+
+
+def test_test_runner_neutralizes_cov_addopts_when_pytest_cov_missing(tmp_path, monkeypatch):
+    """Confirms TestRunner neutralizes --cov flags in target repo addopts when pytest-cov is not installed."""
+    target_dir = tmp_path / "target_repo"
+    target_dir.mkdir()
+
+    # Target repo config contains --cov addopts
+    pyproject = target_dir / "pyproject.toml"
+    pyproject.write_text(
+        "[tool.pytest.ini_options]\naddopts = '-ra -q --cov=src --cov-report=term-missing'\n",
+        encoding="utf-8",
+    )
+
+    # Valid test file
+    test_file = target_dir / "test_ok.py"
+    test_file.write_text("def test_works(): assert True\n", encoding="utf-8")
+
+    # Simulate pytest-cov missing in the environment
+    monkeypatch.setattr(TestRunner, "_is_pytest_cov_available", staticmethod(lambda: False))
+
+    runner = TestRunner(target_path=target_dir)
+    res = runner.run_tests(["test_ok.py"])
+
+    assert res.success is True
+    assert res.passed_count == 1
+    assert res.failed_count == 0
+
+
+def test_test_runner_reactive_fallback_on_unrecognized_cov_error(tmp_path, monkeypatch):
+    """Confirms TestRunner falls back to addopts override if subprocess returns unrecognized arguments --cov."""
+    import subprocess
+
+    target_dir = tmp_path / "target_repo"
+    target_dir.mkdir()
+
+    test_file = target_dir / "test_ok.py"
+    test_file.write_text("def test_works(): assert True\n", encoding="utf-8")
+
+    # Don't proactively neutralize
+    monkeypatch.setattr(TestRunner, "_should_neutralize_cov_flags", lambda self: False)
+
+    runner = TestRunner(target_path=target_dir)
+
+    real_run = subprocess.run
+    call_count = 0
+
+    def mock_subprocess_run(cmd, *args, **kwargs):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=4,
+                stdout="ERROR: usage: pytest\npytest: error: unrecognized arguments: --cov=src\n",
+                stderr="",
+            )
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr("subprocess.run", mock_subprocess_run)
+
+    res = runner.run_tests(["test_ok.py"])
+    assert call_count == 2
+    assert res.success is True
+    assert res.passed_count == 1

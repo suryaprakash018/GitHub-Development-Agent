@@ -1,13 +1,20 @@
 """Unit tests for the CLI subcommands (verify, status, plan, run)."""
 
 import argparse
+import contextlib
 import subprocess
+import sys
 from unittest.mock import MagicMock
 
-from agent.cli import cmd_plan, cmd_run, cmd_status, cmd_verify
+from agent.cli import _safe_print, cmd_plan, cmd_run, cmd_status, cmd_verify, main
 from agent.git.commit_engine import SemanticCommitMessage
 from agent.llm.base import LLMProvider
-from agent.synthesis.models import GeneratedFile, ImplementationPlan, RemediationPlan
+from agent.synthesis.models import (
+    ConciseRemediationPlan,
+    GeneratedFile,
+    ImplementationPlan,
+    RemediationPlan,
+)
 
 
 def test_cli_status_returns_zero(capsys):
@@ -68,6 +75,7 @@ def test_cli_plan_command(capsys, monkeypatch, tmp_path):
 
 
 def test_cli_run_dry_run_mode(monkeypatch, tmp_path):
+    monkeypatch.setenv("AGENT_STATE_DIR", str(tmp_path / "state"))
     external_repo = tmp_path / "External-AI-Portfolio"
     external_repo.mkdir()
     subprocess.run(["git", "init"], cwd=external_repo, check=True, capture_output=True)
@@ -139,7 +147,7 @@ def test_cli_run_dry_run_mode(monkeypatch, tmp_path):
 
     def _mock_structured(prompt, schema=None, **kwargs):
         target_schema = schema or kwargs.get("schema")
-        if target_schema == RemediationPlan:
+        if target_schema in (RemediationPlan, ConciseRemediationPlan):
             return mock_remediation
         elif target_schema == SemanticCommitMessage:
             return mock_commit
@@ -201,3 +209,57 @@ def test_cli_verify_removes_all_credential_previews(capsys, monkeypatch, tmp_pat
     assert groq_secret not in captured.out
     assert "9876543210" not in captured.out
     assert gemini_secret not in captured.out
+
+
+def test_cli_safe_print_handles_unicode_encode_error(monkeypatch):
+    """_safe_print must gracefully degrade to ASCII-compatible replacement on strict terminals."""
+    writes = []
+
+    class MockFailingStdout:
+        encoding = "cp1252"
+
+        def write(self, s):
+            # Simulate cp1252 rejecting \u2011
+            if "\u2011" in s:
+                raise UnicodeEncodeError("charmap", "\u2011", 0, 1, "character maps to <undefined>")
+            writes.append(s)
+
+        def flush(self):
+            pass
+
+    monkeypatch.setattr(sys, "stdout", MockFailingStdout())
+    # Should not raise exception
+    _safe_print("Testing non\u2011breaking hyphen")
+    assert any("Testing non" in w for w in writes)
+
+
+def test_cli_argument_parser_dry_run_flags(monkeypatch):
+    """CLI argument parser correctly handles --dry-run, --no-dry-run, and default None."""
+    recorded_args = []
+
+    def mock_cmd_run(args):
+        recorded_args.append(args)
+        return 0
+
+    monkeypatch.setattr("agent.cli.cmd_run", mock_cmd_run)
+
+    # 1. Without flags -> dry_run should be None (deferred to config/env)
+    monkeypatch.setattr(sys, "argv", ["dev-agent", "run"])
+    with contextlib.suppress(SystemExit):
+        main()
+    assert len(recorded_args) == 1
+    assert recorded_args[0].dry_run is None
+
+    # 2. With --dry-run -> dry_run should be True
+    monkeypatch.setattr(sys, "argv", ["dev-agent", "run", "--dry-run"])
+    with contextlib.suppress(SystemExit):
+        main()
+    assert len(recorded_args) == 2
+    assert recorded_args[1].dry_run is True
+
+    # 3. With --no-dry-run -> dry_run should be False
+    monkeypatch.setattr(sys, "argv", ["dev-agent", "run", "--no-dry-run"])
+    with contextlib.suppress(SystemExit):
+        main()
+    assert len(recorded_args) == 3
+    assert recorded_args[2].dry_run is False

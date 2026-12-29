@@ -16,6 +16,26 @@ from agent.validation.test_runner import TestRunResult
 logger = setup_logger("agent.git.commit_engine")
 
 
+def normalize_commit_punctuation(text: str) -> str:
+    """Normalizes exotic Unicode punctuation (dashes, quotes) into standard ASCII equivalents."""
+    if not text:
+        return text
+    return (
+        text.replace("\u2010", "-")
+        .replace("\u2011", "-")
+        .replace("\u2012", "-")
+        .replace("\u2013", "-")
+        .replace("\u2014", "--")
+        .replace("\u2015", "--")
+        .replace("\u00a0", " ")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2026", "...")
+    )
+
+
 class SemanticCommitMessage(BaseModel):
     """Structured, Conventional-Commits compliant semantic commit message."""
 
@@ -119,6 +139,13 @@ class SemanticCommitEngine:
             prompt=prompt,
             schema=SemanticCommitMessage,
         )
+        if result:
+            result.subject = normalize_commit_punctuation(result.subject)
+            result.body = normalize_commit_punctuation(result.body)
+            result.validation_summary = normalize_commit_punctuation(result.validation_summary)
+            result.footer = normalize_commit_punctuation(result.footer)
+            result.formatted_message = normalize_commit_punctuation(result.formatted_message)
+            result.key_changes = [normalize_commit_punctuation(c) for c in result.key_changes]
         return result
 
     def _generate_deterministic(
@@ -216,12 +243,12 @@ class SemanticCommitEngine:
         formatted_message = "\n".join(formatted_parts)
 
         return SemanticCommitMessage(
-            subject=subject,
-            body=body,
-            key_changes=key_changes,
-            validation_summary=validation_summary,
-            footer=footer,
-            formatted_message=formatted_message,
+            subject=normalize_commit_punctuation(subject),
+            body=normalize_commit_punctuation(body),
+            key_changes=[normalize_commit_punctuation(k) for k in key_changes],
+            validation_summary=normalize_commit_punctuation(validation_summary),
+            footer=normalize_commit_punctuation(footer),
+            formatted_message=normalize_commit_punctuation(formatted_message),
         )
 
     def _derive_scope(self, candidate: TaskCandidate) -> str:

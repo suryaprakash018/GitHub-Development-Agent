@@ -55,8 +55,16 @@ class SystemHealthChecker:
                 message=f"Python version {py_version} is unsupported (requires >= 3.11)",
             )
 
+        runtime_packages = [
+            "pydantic",
+            "pydantic_settings",
+            "yaml",
+            "google.genai",
+            "groq",
+            "dotenv",
+        ]
         missing_packages = []
-        for pkg in ["pydantic", "yaml", "pytest", "ruff"]:
+        for pkg in runtime_packages:
             try:
                 importlib.import_module(pkg)
             except ImportError:

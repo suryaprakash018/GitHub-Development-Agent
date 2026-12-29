@@ -345,3 +345,53 @@ def test_semantic_commit_engine_llm_structured_generation():
 
     assert msg.subject == expected_msg.subject
     assert msg.formatted_message == expected_msg.formatted_message
+
+
+def test_semantic_commit_engine_normalizes_unicode_punctuation():
+    """SemanticCommitEngine normalizes non-standard Unicode hyphens, en-dashes, and quotes."""
+    mock_llm = MagicMock(spec=LLMProvider)
+    raw_msg = SemanticCommitMessage(
+        subject="feat(ds\u2011core): implement outlier\u2013detection \u2018v1\u2019",
+        body="Algorithmic rationale with \u201cquotes\u201d and em\u2014dash.",
+        key_changes=["- Added Class\u2011A"],
+        validation_summary="Pytest: 5 passed \u2026 clean",
+        footer="Milestone\u2011ID: ms_ds_01_01",
+        formatted_message="feat(ds\u2011core): implement outlier\u2013detection\n\nBody",
+    )
+    mock_llm.generate_structured.return_value = raw_msg
+
+    engine = SemanticCommitEngine(llm_provider=mock_llm)
+    candidate = TaskCandidate(
+        task_id="task_ds_01",
+        track_id="track_ds",
+        project_id="proj_core",
+        milestone_id="ms_ds_01_01",
+        title="Outlier Detection",
+        description="Outlier",
+        task_type=TaskType.NEW_MODULE,
+        target_files=["src/ds/outlier.py"],
+        rationale="Outlier detection",
+    )
+    plan = ImplementationPlan(task_id="task_ds_01", summary="Plan", files=[])
+    test_res = TestRunResult(success=True, exit_code=0, total_tests=1, passed_count=1)
+    lint_res = LintRunResult(success=True, exit_code=0, output="")
+
+    msg = engine.generate_commit_message(
+        candidate=candidate,
+        plan=plan,
+        diff="",
+        test_result=test_res,
+        lint_result=lint_res,
+        quality_score=1.0,
+    )
+
+    assert "\u2011" not in msg.subject
+    assert "-" in msg.subject
+    assert "\u2013" not in msg.subject
+    assert "\u2018" not in msg.subject
+    assert "\u201c" not in msg.body
+    assert "\u2014" not in msg.body
+    assert "--" in msg.body
+    assert "\u2011" not in msg.footer
+    assert "Milestone-ID: ms_ds_01_01" in msg.footer
+    assert "\u2011" not in msg.formatted_message

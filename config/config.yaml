@@ -23,8 +23,8 @@ ai:
   thinking_level: null
   max_tokens: 8192
   request_timeout_seconds: 60
-  groq_model: null
-  groq_max_tokens: 1000
+  groq_model: "openai/gpt-oss-120b"
+  groq_max_tokens: 4000
 
 repository:
   # Target repository must be completely separate from GitHub-Development-Agent.

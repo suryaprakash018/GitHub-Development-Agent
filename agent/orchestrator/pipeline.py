@@ -346,16 +346,32 @@ class AutonomousDevelopmentOrchestrator:
             )
 
         # Step 9: Live Commit Execution (Only when DRY_RUN=False and AUTO_COMMIT=True)
-        logger.warning(f"Executing LIVE commit for task '{candidate.task_id}'...")
+        logger.warning(f"Executing LIVE commit(s) for task '{candidate.task_id}'...")
         # Write files permanently
         for gen_file in report.proposed_plan.files:
             target_f = target_path / gen_file.relative_path
             target_f.parent.mkdir(parents=True, exist_ok=True)
             target_f.write_text(gen_file.content, encoding="utf-8")
 
-        # Selectively stage
-        git_client.selective_stage([f.relative_path for f in report.proposed_plan.files])
-        commit_res = git_client.create_commit(message=commit_msg_formatted)
+        # Group files into logical atomic commits (implementation, tests, supporting docs/config)
+        commit_groups = self._partition_atomic_commit_groups(
+            candidate=candidate,
+            files=report.proposed_plan.files,
+            primary_commit_message=commit_msg_formatted,
+            test_passed=report.test_result.passed_count,
+            test_failed=report.test_result.failed_count,
+            ruff_clean=report.lint_result.success,
+            quality_score=report.quality_gate_result.score,
+        )
+
+        commit_hashes: list[str] = []
+        last_commit_hash: str = ""
+        for group_paths, group_message in commit_groups:
+            git_client.selective_stage(group_paths)
+            commit_res = git_client.create_commit(message=group_message)
+            if commit_res.commit_hash:
+                commit_hashes.append(commit_res.commit_hash)
+                last_commit_hash = commit_res.commit_hash
 
         pushed = False
         if auto_push:
@@ -368,8 +384,14 @@ class AutonomousDevelopmentOrchestrator:
             track_id=candidate.track_id,
             project_id=candidate.project_id,
             milestone_id=candidate.milestone_id,
-            commit_hash=commit_res.commit_hash or "",
+            commit_hash=last_commit_hash,
             tests_written=report.test_result.passed_count,
+        )
+
+        commit_summary = (
+            f"{len(commit_hashes)} atomic commit(s): {', '.join(h[:7] for h in commit_hashes)}"
+            if len(commit_hashes) > 1
+            else last_commit_hash
         )
 
         return OrchestratorRunResult(
@@ -381,9 +403,10 @@ class AutonomousDevelopmentOrchestrator:
             pushed=pushed,
             commit_message=commit_msg_formatted,
             diff_preview=report.git_diff,
-            explanation=f"Successfully committed task '{candidate.task_id}' ({commit_res.commit_hash})",
+            explanation=f"Successfully committed task '{candidate.task_id}' ({commit_summary})",
             details={
-                "commit_hash": commit_res.commit_hash,
+                "commit_hash": last_commit_hash,
+                "commit_hashes": commit_hashes,
                 "ast_metrics_before": ast_metrics_before,
                 "validation": val_summary,
                 "quality_gate": qg_summary,
@@ -394,3 +417,73 @@ class AutonomousDevelopmentOrchestrator:
                 "remediation_history": report.remediation_attempts,
             },
         )
+
+    @staticmethod
+    def _partition_atomic_commit_groups(
+        candidate: TaskCandidate,
+        files: list[Any],
+        primary_commit_message: str,
+        test_passed: int,
+        test_failed: int,
+        ruff_clean: bool,
+        quality_score: float,
+    ) -> list[tuple[list[str], str]]:
+        """Splits approved task files into clean, meaningful atomic commits by layer.
+
+        - Implementation source files use the primary semantic commit message.
+        - Unit test files get their own `test(<scope>): ...` commit when source files exist.
+        - Supporting docs/config files (e.g. README, __init__.py) get a dedicated commit if separate.
+        """
+        impl_paths: list[str] = []
+        test_paths: list[str] = []
+        support_paths: list[str] = []
+
+        for gen_file in files:
+            rel_posix = Path(gen_file.relative_path).as_posix()
+            name = Path(rel_posix).name.lower()
+            parts = {p.lower() for p in Path(rel_posix).parts}
+
+            if "tests" in parts or name.startswith("test_") or name.endswith("_test.py"):
+                test_paths.append(gen_file.relative_path)
+            elif name == "__init__.py" or name.endswith(".md"):
+                support_paths.append(gen_file.relative_path)
+            else:
+                impl_paths.append(gen_file.relative_path)
+
+        scope = candidate.track_id.removeprefix("track_")
+        title_lower = candidate.title.lower().removeprefix("implement ").strip()
+        lint_label = "clean" if ruff_clean else "issues detected"
+
+        groups: list[tuple[list[str], str]] = []
+        if impl_paths:
+            groups.append((impl_paths, primary_commit_message))
+        if test_paths:
+            if groups:
+                test_msg = (
+                    f"test({scope}): add unit tests for {title_lower}\n\n"
+                    f"Add pytest unit tests covering normal behavior and edge cases "
+                    f"for milestone {candidate.milestone_id}.\n\n"
+                    f"Key Changes:\n"
+                    + "\n".join(f"- {Path(p).as_posix()}" for p in test_paths)
+                    + f"\n\nValidation Summary: Tests run: {test_passed} passed, {test_failed} failed. "
+                    f"Linter: {lint_label}. Quality Score: {quality_score:.2f}/1.00.\n\n"
+                    f"Milestone: {candidate.milestone_id} | Task: {candidate.task_type.value}"
+                )
+                groups.append((test_paths, test_msg))
+            else:
+                groups.append((test_paths, primary_commit_message))
+        if support_paths:
+            if groups:
+                is_docs_only = all(p.lower().endswith(".md") for p in support_paths)
+                commit_type = "docs" if is_docs_only else "chore"
+                support_msg = (
+                    f"{commit_type}({scope}): update supporting files for {title_lower}\n\n"
+                    f"Key Changes:\n"
+                    + "\n".join(f"- {Path(p).as_posix()}" for p in support_paths)
+                    + f"\n\nMilestone: {candidate.milestone_id}"
+                )
+                groups.append((support_paths, support_msg))
+            else:
+                groups.append((support_paths, primary_commit_message))
+
+        return groups

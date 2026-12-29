@@ -24,6 +24,24 @@ def test_check_python_environment() -> None:
     assert "Python" in res.message
 
 
+def test_check_python_environment_requires_runtime_packages_only(monkeypatch) -> None:
+    imported_packages = []
+
+    def import_package(package: str) -> None:
+        imported_packages.append(package)
+        if package == "google.genai":
+            raise ModuleNotFoundError(package)
+
+    monkeypatch.setattr("agent.validation.health.importlib.import_module", import_package)
+    checker = SystemHealthChecker()
+    result = checker.check_python_environment()
+
+    assert result.status == "FAIL"
+    assert "google.genai" in result.message
+    assert "pytest" not in imported_packages
+    assert "ruff" not in imported_packages
+
+
 def test_check_git_cli() -> None:
     checker = SystemHealthChecker()
     res = checker.check_git_cli()

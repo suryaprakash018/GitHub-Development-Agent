@@ -1,8 +1,15 @@
 """Command-Line Interface (CLI) for Autonomous AI + Data Development Agent."""
 
 import argparse
+import os
 import subprocess
 import sys
+
+# Configure standard streams to handle Unicode safely across platforms (including Windows consoles)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from agent.core.config import load_config
 from agent.core.exceptions import (
@@ -135,7 +142,11 @@ def cmd_status(args: argparse.Namespace) -> int:
     print("-" * 70)
     print(f" Target Repository:     {config.repository.target_path or '[Not Configured]'}")
     print(f" Target Branch:         {config.repository.default_branch}")
-    print(f" Operational Mode:      DRY_RUN={config.operational_mode.dry_run}")
+    print(
+        f" Operational Mode:      DRY_RUN={config.operational_mode.dry_run} | "
+        f"AUTO_COMMIT={config.operational_mode.auto_commit} | "
+        f"AUTO_PUSH={config.operational_mode.auto_push}"
+    )
     print("=" * 70)
 
     # If target repo configured, show next planned task
@@ -235,33 +246,44 @@ def cmd_schedule(args: argparse.Namespace) -> int:
     return 0
 
 
+def _safe_print(text: str = "") -> None:
+    """Safely prints text to stdout, falling back to ASCII replacement if terminal encoding rejects characters."""
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        clean = text.encode(encoding, errors="replace").decode(encoding)
+        print(clean)
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Runs the autonomous development cycle using AutonomousDevelopmentOrchestrator."""
     config = load_config()
-    if args.dry_run:
-        config.operational_mode.dry_run = True
+    force_dry_run = getattr(args, "dry_run", None)
+    if force_dry_run is not None:
+        config.operational_mode.dry_run = force_dry_run
 
     from agent.orchestrator.pipeline import AutonomousDevelopmentOrchestrator
 
     orchestrator = AutonomousDevelopmentOrchestrator(config=config)
-    result = orchestrator.run(scheduled=args.scheduled, force_dry_run=args.dry_run)
+    result = orchestrator.run(scheduled=args.scheduled, force_dry_run=force_dry_run)
 
-    print("\n" + "=" * 70)
-    print(f" EXECUTION CYCLE RESULT: {result.status}")
-    print("=" * 70)
+    _safe_print("\n" + "=" * 70)
+    _safe_print(f" EXECUTION CYCLE RESULT: {result.status}")
+    _safe_print("=" * 70)
     if result.candidate:
-        print(f" Task:           [{result.candidate.task_id}] {result.candidate.title}")
-    print(f" Explanation:    {result.explanation}")
-    print(f" Quality Gate:   {'PASSED' if result.quality_gate_passed else 'FAILED/SKIPPED'}")
-    print(f" Committed:      {result.committed}")
-    print(f" Pushed:         {result.pushed}")
+        _safe_print(f" Task:           [{result.candidate.task_id}] {result.candidate.title}")
+    _safe_print(f" Explanation:    {result.explanation}")
+    _safe_print(f" Quality Gate:   {'PASSED' if result.quality_gate_passed else 'FAILED/SKIPPED'}")
+    _safe_print(f" Committed:      {result.committed}")
+    _safe_print(f" Pushed:         {result.pushed}")
     if result.telemetry_file:
-        print(f" Telemetry Audit: {result.telemetry_file}")
+        _safe_print(f" Telemetry Audit: {result.telemetry_file}")
     if result.commit_message:
-        print("-" * 70)
-        print(" PROPOSED CONVENTIONAL COMMIT (Simulated in DRY_RUN, not committed):")
-        print(result.commit_message)
-    print("=" * 70 + "\n")
+        _safe_print("-" * 70)
+        _safe_print(" PROPOSED CONVENTIONAL COMMIT (Simulated in DRY_RUN, not committed):")
+        _safe_print(result.commit_message)
+    _safe_print("=" * 70 + "\n")
 
     return (
         0
@@ -271,6 +293,17 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
+    # Ensure working directory is the agent repository root (critical for unattended scheduled execution)
+    from agent.utils.security import get_agent_root_path
+
+    os.chdir(get_agent_root_path())
+
+    # Ensure streams are reconfigured on invocation
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
     parser = argparse.ArgumentParser(
         prog="dev-agent",
         description="Autonomous AI + Data Development Agent for GitHub",
@@ -305,9 +338,9 @@ def main() -> None:
     run_parser = subparsers.add_parser("run", help="Execute an autonomous development cycle")
     run_parser.add_argument(
         "--dry-run",
-        action="store_true",
-        default=True,
-        help="Simulate execution without committing or pushing",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Simulate execution without committing or pushing (use --no-dry-run for live mode)",
     )
     run_parser.add_argument(
         "--scheduled",

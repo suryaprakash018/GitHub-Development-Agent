@@ -34,8 +34,8 @@ class AIConfig(BaseModel):
     request_timeout_seconds: int = 60
     gemini_api_key: str | None = None
     groq_api_key: str | None = None
-    groq_model: str | None = None
-    groq_max_tokens: int = 1000
+    groq_model: str | None = "openai/gpt-oss-120b"
+    groq_max_tokens: int = 4000
 
 
 class RepositoryConfig(BaseModel):

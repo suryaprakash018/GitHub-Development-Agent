@@ -47,7 +47,7 @@ class GroqProvider(LLMProvider):
             self.max_tokens = max_tokens
         else:
             env_tokens = os.environ.get("GROQ_MAX_TOKENS")
-            self.max_tokens = int(env_tokens) if env_tokens and env_tokens.isdigit() else 1000
+            self.max_tokens = int(env_tokens) if env_tokens and env_tokens.isdigit() else 4000
 
         try:
             self.client = Groq(api_key=self.api_key)
@@ -117,6 +117,11 @@ class GroqProvider(LLMProvider):
             "maximum context length",
             "context length",
             "context window",
+            "maximum completion tokens reached",
+            "completion tokens reached before valid json",
+            "completion tokens reached",
+            "max completion tokens reached",
+            "max completion tokens reached before generating a valid document",
             "prompt is too long",
             "prompt too long",
             "reduce your message",
@@ -127,6 +132,22 @@ class GroqProvider(LLMProvider):
             "exceeds maximum context",
         )
         return any(ind in err_str for ind in context_indicators)
+
+    @staticmethod
+    def _is_empty_failed_generation(error: Exception) -> bool:
+        """Determines if a Groq server-side JSON validation error returned an empty failed_generation."""
+        err_str = str(error)
+        if "'failed_generation': ''" in err_str or '"failed_generation": ""' in err_str:
+            return True
+        if "'failed_generation': ' '" in err_str or '"failed_generation": " "' in err_str:
+            return True
+        if hasattr(error, "body") and isinstance(error.body, dict):
+            err_dict = error.body.get("error", {})
+            if isinstance(err_dict, dict):
+                failed_gen = err_dict.get("failed_generation")
+                if failed_gen is not None and str(failed_gen).strip() == "":
+                    return True
+        return False
 
     @staticmethod
     def _extract_retry_delay(error: Exception, attempt: int) -> float:
@@ -158,6 +179,7 @@ class GroqProvider(LLMProvider):
     def _extract_json_payload(raw_text: str) -> str:
         """Strips markdown fences and extracts outermost JSON object from model output."""
         text = raw_text.strip()
+        text = re.sub(r"<think>[\s\S]*?</think>", "", text).strip()
         if "```" in text:
             match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text, re.IGNORECASE)
             if match:
@@ -185,7 +207,15 @@ class GroqProvider(LLMProvider):
                     max_tokens=self.max_tokens,
                 )
                 if response.choices and response.choices[0].message.content:
-                    return response.choices[0].message.content
+                    choice = response.choices[0]
+                    if getattr(choice, "finish_reason", None) == "length":
+                        logger.error(
+                            f"Groq output was truncated due to token limit (finish_reason='length', max_tokens={self.max_tokens})."
+                        )
+                        raise LLMProviderError(
+                            f"Groq output was truncated: exceeded max_tokens={self.max_tokens}."
+                        )
+                    return choice.message.content
                 raise LLMProviderError("Empty response received from Groq model.")
             except Exception as e:
                 clean_msg = redact_secrets(
@@ -245,7 +275,9 @@ class GroqProvider(LLMProvider):
         ]
 
         json_error_count = 0
+        server_json_error_count = 0
         max_schema_retries = min(2, self.max_retries)
+        max_server_json_retries = min(2, self.max_retries)
         last_error = None
 
         for attempt in range(1, self.max_retries + 1):
@@ -297,6 +329,27 @@ class GroqProvider(LLMProvider):
                         f"Groq token limit unresolvable. Fast-failing immediately without retries: {clean_msg}"
                     )
                     raise LLMProviderError(f"Groq token limit unresolvable: {clean_msg}") from e
+
+                err_str = str(e).lower()
+                if "json_validate_failed" in err_str or "failed to validate json" in err_str:
+                    if self._is_empty_failed_generation(e):
+                        logger.error(
+                            f"Groq server-side JSON validation failed with empty failed_generation on attempt {attempt}. "
+                            f"Failing fast without retrying identical rejected request: {clean_msg}"
+                        )
+                        raise LLMProviderError(
+                            f"Groq structured generation failed: server-side JSON validation failed with empty failed_generation: {clean_msg}"
+                        ) from e
+
+                    server_json_error_count += 1
+                    logger.warning(
+                        f"Groq structured generation server-side JSON validation failed on attempt {attempt}: {clean_msg}"
+                    )
+                    if server_json_error_count >= max_server_json_retries:
+                        raise LLMProviderError(
+                            f"Groq structured generation failed: server-side JSON validation failed after {server_json_error_count} attempts: {clean_msg}"
+                        ) from e
+                    continue
 
                 if "401" in str(e) or "invalid_api_key" in str(e).lower():
                     raise LLMProviderError(f"Groq authentication failed: {clean_msg}") from e

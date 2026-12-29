@@ -1,0 +1,83 @@
+name: Daily Autonomous Development
+
+on:
+  schedule:
+    # Runs daily at 16:30 UTC (22:00 / 10:00 PM IST) in GitHub's cloud — no laptop needed.
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-autonomous-dev
+  cancel-in-progress: false
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout GitHub-Development-Agent
+        uses: actions/checkout@v4
+        with:
+          path: agent
+          fetch-depth: 1
+
+      - name: Checkout target repository (model-forge)
+        uses: actions/checkout@v4
+        with:
+          repository: suryaprakash018/model-forge
+          ref: main
+          path: model-forge
+          token: ${{ secrets.MODEL_FORGE_PAT }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: agent/pyproject.toml
+
+      - name: Install agent and target validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./agent
+          pip install numpy pandas scipy scikit-learn pytest pytest-cov ruff mypy pyarrow fastapi httpx
+
+      - name: Configure Git author identity
+        run: |
+          git -C agent config user.name "Surya Prakash"
+          git -C agent config user.email "suryaprakashjena341@gmail.com"
+          git -C model-forge config user.name "Surya Prakash"
+          git -C model-forge config user.email "suryaprakashjena341@gmail.com"
+
+      - name: Verify environment & run autonomous cycle
+        working-directory: agent
+        env:
+          TARGET_REPOSITORY_PATH: ${{ github.workspace }}/model-forge
+          AI_PROVIDER: groq
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: openai/gpt-oss-120b
+          GROQ_MAX_TOKENS: "4000"
+          DRY_RUN: "False"
+          AUTO_COMMIT: "True"
+          AUTO_PUSH: "True"
+        run: |
+          python -m agent.cli verify
+          python -m agent.cli run
+
+      - name: Persist updated agent state
+        working-directory: agent
+        run: |
+          if [ -f state/agent_state.json ]; then
+            git add -f state/agent_state.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(state): sync autonomous roadmap state [skip ci]"
+              git push origin HEAD
+            else
+              echo "No state changes to persist."
+            fi
+          fi

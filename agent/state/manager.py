@@ -24,8 +24,11 @@ class StateManager:
     """Manages transactional state loading and saving."""
 
     def __init__(self, state_dir: Path | None = None) -> None:
+        env_state_dir = os.environ.get("AGENT_STATE_DIR")
         agent_root = get_agent_root_path()
-        self.state_dir = state_dir or (agent_root / "state")
+        self.state_dir = (
+            state_dir or (Path(env_state_dir) if env_state_dir else None) or (agent_root / "state")
+        )
         self.state_file = self.state_dir / "agent_state.json"
         self.sqlite_file = self.state_dir / "agent_runs.db"
 
@@ -128,6 +131,14 @@ class StateManager:
             milestone = state.milestones[record.milestone_id]
             if record.task_id not in milestone.task_ids:
                 milestone.task_ids.append(record.task_id)
+
+            # Mark milestone COMPLETED when its primary milestone task succeeds
+            if (
+                record.task_id == f"task_{record.milestone_id}"
+                or record.milestone_id == "ms_bootstrap"
+            ):
+                milestone.status = MilestoneStatus.COMPLETED
+                milestone.completed_at = record.timestamp
 
         elif record.status == TaskStatus.FAILED:
             if record.task_id not in state.blocked_tasks:

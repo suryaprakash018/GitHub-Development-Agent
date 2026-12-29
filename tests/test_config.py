@@ -7,8 +7,13 @@ from agent.core.exceptions import ConfigurationError, DecoupledTargetViolationEr
 from agent.utils.security import get_agent_root_path
 
 
-def test_load_default_config(monkeypatch):
+def test_load_default_config(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AI_PROVIDER", "gemini")
+    monkeypatch.delenv("DRY_RUN", raising=False)
+    monkeypatch.delenv("AUTO_COMMIT", raising=False)
+    monkeypatch.delenv("AUTO_PUSH", raising=False)
+
     config = load_config()
     assert config.system.name == "Autonomous AI + Data Development Agent"
     assert config.operational_mode.dry_run is True

@@ -124,6 +124,31 @@ class WindowsSchedulerManager:
                 timeout=15,
             )
             if res.returncode == 0:
+                py_path = python_exe or sys.executable
+                ps_script = (
+                    f"$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries "
+                    f"-DontStopIfGoingOnBatteries -StartWhenAvailable "
+                    f"-ExecutionTimeLimit (New-TimeSpan -Hours 1); "
+                    f"$a = New-ScheduledTaskAction -Execute '{py_path}' "
+                    f"-Argument '-m agent.cli run --scheduled' "
+                    f"-WorkingDirectory '{self.agent_root}'; "
+                    f"Set-ScheduledTask -TaskName '{self.task_name}' -Settings $s -Action $a | Out-Null"
+                )
+                try:
+                    ps_res = subprocess.run(
+                        ["powershell", "-NoProfile", "-Command", ps_script],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                    )
+                    if ps_res.returncode != 0:
+                        logger.warning(
+                            f"Registered task '{self.task_name}' but could not apply battery/"
+                            f"working-dir settings: {ps_res.stderr.strip()}"
+                        )
+                except Exception as ps_err:
+                    logger.warning(f"Could not apply extended Task Scheduler settings: {ps_err}")
+
                 logger.info(f"Successfully registered Windows Scheduled Task '{self.task_name}'.")
                 return True, res.stdout.strip()
             else:
