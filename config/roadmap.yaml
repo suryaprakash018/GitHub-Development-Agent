@@ -130,3 +130,1538 @@ tracks:
             title: "Real-Time Data Drift & Performance Monitor"
             description: "Kolmogorov-Smirnov and Population Stability Index (PSI) drift monitoring engine"
             required_tests: ["test_psi_drift_detection", "test_ks_statistical_drift"]
+
+  - id: track_statistical_inference
+    title: Statistical Inference & Experimentation
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_si_01_hypothesis
+      title: Parametric & Non-Parametric Hypothesis Testing
+      description: Vectorized statistical test suite using NumPy and SciPy
+      milestones:
+      - id: ms_si_01_01
+        title: Two-Sample Parametric Test Engine
+        description: Implement Welch t-test, paired t-test, and F-test variance checks with effect sizes and confidence intervals
+        required_tests:
+        - test_welch_t_test
+        - test_paired_effect_size
+      - id: ms_si_01_02
+        title: Non-Parametric Rank Test Suite
+        description: Implement Mann-Whitney U, Wilcoxon signed-rank, and Kruskal-Wallis tests with tie corrections
+        required_tests:
+        - test_mann_whitney_u
+        - test_kruskal_wallis
+      - id: ms_si_01_03
+        title: Multiple Testing Correction Pipeline
+        description: Implement Bonferroni, Holm-Bonferroni, and Benjamini-Hochberg FDR p-value adjustment utilities
+        required_tests:
+        - test_bonferroni_holm
+        - test_bh_fdr_control
+      - id: ms_si_01_04
+        title: ANOVA & Post-Hoc Comparison Module
+        description: Implement one-way ANOVA, Levene variance checks, and Tukey-style pairwise contrast intervals
+        required_tests:
+        - test_one_way_anova
+        - test_posthoc_contrasts
+    - id: proj_si_02_bayesian
+      title: Bayesian Inference Primitives
+      description: Conjugate priors, posterior updating, and credible interval calculators
+      milestones:
+      - id: ms_si_02_01
+        title: Conjugate Beta-Binomial Updater
+        description: Implement sequential Bayesian updating for conversion rates with credible intervals and loss metrics
+        required_tests:
+        - test_beta_binomial_update
+        - test_credible_interval_bounds
+      - id: ms_si_02_02
+        title: Normal-Normal & Gamma-Poisson Posteriors
+        description: Implement conjugate updating for mean and rate estimation with predictive distributions
+        required_tests:
+        - test_normal_posterior
+        - test_gamma_poisson_rate
+      - id: ms_si_02_03
+        title: Bayes Factor & Evidence Calculator
+        description: Implement analytical Bayes factor computation and BIC-based model evidence approximation
+        required_tests:
+        - test_bayes_factor_ratio
+        - test_bic_model_evidence
+      - id: ms_si_02_04
+        title: Posterior Predictive Check Harness
+        description: Implement posterior predictive sampling diagnostics comparing simulated and observed test statistics
+        required_tests:
+        - test_ppc_sampling_shape
+        - test_ppc_p_value_bounds
+    - id: proj_si_03_ab_testing
+      title: A/B Experimentation Engine
+      description: Sample size planning, sequential testing, and variance reduction
+      milestones:
+      - id: ms_si_03_01
+        title: Power Analysis & Sample Size Planner
+        description: Implement minimum detectable effect and sample size formulas for proportions and continuous metrics
+        required_tests:
+        - test_proportion_sample_size
+        - test_continuous_power
+      - id: ms_si_03_02
+        title: Sequential Probability Ratio Testing
+        description: Implement always-valid sequential testing boundaries and early stopping rules for experiments
+        required_tests:
+        - test_sprt_boundaries
+        - test_early_stopping_trigger
+      - id: ms_si_03_03
+        title: CUPED Variance Reduction Transformer
+        description: Implement pre-experiment covariate adjustment reducing metric variance without introducing bias
+        required_tests:
+        - test_cuped_variance_drop
+        - test_cuped_unbiased_mean
+      - id: ms_si_03_04
+        title: Sample Ratio Mismatch Diagnostic
+        description: Implement chi-square SRM checks, guardrail alerts, and stratified balance diagnostics
+        required_tests:
+        - test_srm_detects_skew
+        - test_srm_balanced_passes
+    - id: proj_si_04_resampling
+      title: Bootstrap & Survival Statistics
+      description: Resampling estimators, permutation tests, and censored-data metrics
+      milestones:
+      - id: ms_si_04_01
+        title: Bootstrap Confidence Interval Engine
+        description: Implement percentile, basic, and BCa bootstrap confidence intervals for arbitrary vector metrics
+        required_tests:
+        - test_bootstrap_percentile
+        - test_bootstrap_bca_coverage
+      - id: ms_si_04_02
+        title: Jackknife & Influence Diagnostics
+        description: Implement leave-one-out jackknife bias, standard error, and high-influence observation scoring
+        required_tests:
+        - test_jackknife_se
+        - test_influence_outliers
+      - id: ms_si_04_03
+        title: Kaplan-Meier Survival Estimator
+        description: Implement Kaplan-Meier survival curve, censoring counts, and Greenwood variance bands
+        required_tests:
+        - test_km_monotonic_curve
+        - test_km_censoring_handling
+      - id: ms_si_04_04
+        title: Log-Rank Survival Comparison Test
+        description: Implement two-group log-rank hypothesis test with chi-square statistic and median survival time
+        required_tests:
+        - test_logrank_identical_groups
+        - test_logrank_separated_groups
+  - id: track_time_series
+    title: Time Series Analysis & Forecasting
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_ts_01_decomp
+      title: Decomposition & Smoothing Engines
+      description: Trend, seasonality, and robust temporal smoothing primitives
+      milestones:
+      - id: ms_ts_01_01
+        title: Classical Additive & Multiplicative Decomposer
+        description: Implement moving-average trend extraction, seasonal indices, and residual diagnostics
+        required_tests:
+        - test_additive_reconstruction
+        - test_multiplicative_seasonality
+      - id: ms_ts_01_02
+        title: Exponential Smoothing Forecaster
+        description: Implement simple, Holt linear trend, and Holt-Winters seasonal exponential smoothing with NumPy
+        required_tests:
+        - test_simple_es_forecast
+        - test_holt_winters_seasonal
+      - id: ms_ts_01_03
+        title: Seasonal Trend Loess Proxy
+        description: Implement iterative robust weighted local regression decomposition resilient to spike outliers
+        required_tests:
+        - test_robust_trend_extraction
+        - test_outlier_weight_damping
+      - id: ms_ts_01_04
+        title: Temporal Resampling & Gap Imputer
+        description: Implement regular-grid alignment, forward/linear/seasonal interpolation, and missing-window reports
+        required_tests:
+        - test_gap_imputation_accuracy
+        - test_grid_alignment_order
+    - id: proj_ts_02_forecasting
+      title: Statistical Forecasting Models
+      description: Autoregressive and state-space forecasting using NumPy and SciPy
+      milestones:
+      - id: ms_ts_02_01
+        title: Autoregressive AR(p) Yule-Walker Estimator
+        description: Implement ACF, PACF, and Yule-Walker autoregressive parameter estimation with multi-step forecasts
+        required_tests:
+        - test_acf_pacf_values
+        - test_ar_multistep_forecast
+      - id: ms_ts_02_02
+        title: Stationarity & Differencing Pipeline
+        description: Implement lag/seasonal differencing, inverse differencing, and variance-stabilizing Box-Cox transforms
+        required_tests:
+        - test_diff_inverse_roundtrip
+        - test_boxcox_stability
+      - id: ms_ts_02_03
+        title: Linear State-Space Kalman Filter
+        description: Implement 1D and multivariate Kalman predict/update filtering and log-likelihood computation
+        required_tests:
+        - test_kalman_tracking_accuracy
+        - test_kalman_covariance_psd
+      - id: ms_ts_02_04
+        title: Forecast Reconciliation & Quantile Bands
+        description: Implement conformal prediction intervals and bottom-up hierarchical forecast reconciliation
+        required_tests:
+        - test_bottom_up_reconciliation
+        - test_prediction_interval_width
+    - id: proj_ts_03_anomaly
+      title: Temporal Anomaly & Changepoint Detection
+      description: Streaming drift, level shifts, and seasonal outlier detectors
+      milestones:
+      - id: ms_ts_03_01
+        title: Rolling MAD & ESD Anomaly Detector
+        description: Implement sliding-window median absolute deviation and generalized ESD anomaly scoring
+        required_tests:
+        - test_rolling_mad_spikes
+        - test_esd_multiple_outliers
+      - id: ms_ts_03_02
+        title: CUSUM & Page-Hinkley Shift Detector
+        description: Implement cumulative sum and Page-Hinkley online mean-shift detectors with reset logic
+        required_tests:
+        - test_cusum_detects_shift
+        - test_page_hinkley_stationary
+      - id: ms_ts_03_03
+        title: Variance & Regime Changepoint Finder
+        description: Implement binary segmentation changepoint detection minimizing piecewise SSE cost
+        required_tests:
+        - test_binseg_single_change
+        - test_binseg_multiple_changes
+      - id: ms_ts_03_04
+        title: Dynamic Time Warping Distance Engine
+        description: Implement DTW distance matrix, Sakoe-Chiba band constraint, and optimal warping path alignment
+        required_tests:
+        - test_dtw_identical_zero
+        - test_dtw_band_constraint
+    - id: proj_ts_04_features
+      title: Temporal Feature & Backtesting Harness
+      description: Leak-free lag features, calendar encodings, and rolling backtests
+      milestones:
+      - id: ms_ts_04_01
+        title: Leak-Free Lag & Rolling Feature Builder
+        description: Implement shift-safe lags, rolling statistics, and exponentially weighted summaries for DataFrames
+        required_tests:
+        - test_no_future_leakage
+        - test_rolling_window_alignment
+      - id: ms_ts_04_02
+        title: Cyclical Calendar & Fourier Feature Encoder
+        description: Implement sin/cos calendar encodings and harmonic Fourier basis terms for multiple seasonalities
+        required_tests:
+        - test_cyclical_periodicity
+        - test_fourier_basis_shape
+      - id: ms_ts_04_03
+        title: Expanding & Sliding Window Backtester
+        description: Implement walk-forward temporal cross-validation generator with gap/embargo enforcement
+        required_tests:
+        - test_walk_forward_no_overlap
+        - test_embargo_gap_enforced
+      - id: ms_ts_04_04
+        title: Forecast Accuracy Metrics Suite
+        description: Implement MAE, RMSE, MAPE, sMAPE, MASE, and pinball quantile loss calculators
+        required_tests:
+        - test_smape_mase_metrics
+        - test_pinball_loss_bounds
+  - id: track_nlp_text_analytics
+    title: NLP & Text Analytics Systems
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_nlp_01_preprocess
+      title: Text Normalization & Tokenization Suite
+      description: Clean Unicode text processing using Python stdlib and regex
+      milestones:
+      - id: ms_nlp_01_01
+        title: Unicode Text Cleaner & Normalizer
+        description: Implement NFKC normalization, HTML/URL stripping, contraction handling, and whitespace collapsing
+        required_tests:
+        - test_unicode_cleaning
+        - test_html_url_removal
+      - id: ms_nlp_01_02
+        title: Regex & Subword BPE Tokenizer
+        description: Implement trainable byte-pair encoding tokenizer with encode, decode, and vocab serialization
+        required_tests:
+        - test_bpe_train_encode_decode
+        - test_bpe_unknown_fallback
+      - id: ms_nlp_01_03
+        title: Sentence Boundary & Clause Segmenter
+        description: Implement rule-based sentence splitter handling abbreviations, decimals, quotes, and ellipses
+        required_tests:
+        - test_abbreviation_preservation
+        - test_sentence_split_edges
+      - id: ms_nlp_01_04
+        title: N-Gram & Collocation Extractor
+        description: Implement character/word n-grams and PMI-scored bigram collocation discovery
+        required_tests:
+        - test_ngram_counts
+        - test_pmi_collocation_ranking
+    - id: proj_nlp_02_vectors
+      title: Lexical & Vector Representation Engine
+      description: Sparse TF-IDF, BM25, and dense LSA embeddings
+      milestones:
+      - id: ms_nlp_02_01
+        title: Custom Sparse TF-IDF Vectorizer
+        description: Implement sublinear TF, smooth IDF, vocabulary pruning, and L2 normalization with scikit-learn API
+        required_tests:
+        - test_tfidf_fit_transform
+        - test_tfidf_l2_normalized
+      - id: ms_nlp_02_02
+        title: BM25 Inverted Index Search Engine
+        description: Implement Okapi BM25 scoring with inverted posting lists, k1/b tuning, and top-k retrieval
+        required_tests:
+        - test_bm25_ranks_relevant
+        - test_bm25_empty_query
+      - id: ms_nlp_02_03
+        title: Latent Semantic Analysis Embedder
+        description: Implement truncated-SVD semantic topic vectors with explained variance tracking and cosine query
+        required_tests:
+        - test_lsa_output_dimensions
+        - test_lsa_similarity_order
+      - id: ms_nlp_02_04
+        title: MinHash & LSH Near-Duplicate Detector
+        description: Implement character shingling, MinHash signatures, and banded LSH deduplication for text corpora
+        required_tests:
+        - test_minhash_jaccard_approx
+        - test_lsh_finds_duplicates
+    - id: proj_nlp_03_modeling
+      title: Text Classification & Topic Extraction
+      description: Supervised pipelines and unsupervised keyword/topic mining
+      milestones:
+      - id: ms_nlp_03_01
+        title: Multinomial Naive Bayes Text Classifier
+        description: Implement Laplace-smoothed Naive Bayes with log-probabilities and top discriminative token reports
+        required_tests:
+        - test_nb_fit_predict_proba
+        - test_nb_top_tokens
+      - id: ms_nlp_03_02
+        title: RAKE & TF-IDF Keyword Extractor
+        description: Implement Rapid Automatic Keyword Extraction scoring phrases by word degree-to-frequency ratio
+        required_tests:
+        - test_rake_extracts_phrases
+        - test_keyword_ranking_order
+      - id: ms_nlp_03_03
+        title: Extractive TextRank Summarizer
+        description: Implement sentence similarity graph and PageRank scoring for extractive multi-sentence summaries
+        required_tests:
+        - test_textrank_selects_sentences
+        - test_textrank_empty_doc
+      - id: ms_nlp_03_04
+        title: Lexicon & Negation Sentiment Analyzer
+        description: Implement valence scoring with negation window inversion, intensifiers, and confidence scores
+        required_tests:
+        - test_sentiment_negation_flip
+        - test_sentiment_neutral_score
+    - id: proj_nlp_04_eval
+      title: String Matching & NLP Evaluation Metrics
+      description: Fuzzy matching, edit distances, and generation scoring
+      milestones:
+      - id: ms_nlp_04_01
+        title: Edit Distance & Alignment Suite
+        description: Implement Levenshtein, Damerau-Levenshtein, and Jaro-Winkler similarity metrics
+        required_tests:
+        - test_levenshtein_distance
+        - test_jaro_winkler_bounds
+      - id: ms_nlp_04_02
+        title: Corpus BLEU Score Calculator
+        description: Implement clipped n-gram precision, brevity penalty, and smoothing for text generation evaluation
+        required_tests:
+        - test_bleu_exact_match_one
+        - test_bleu_brevity_penalty
+      - id: ms_nlp_04_03
+        title: ROUGE-N & ROUGE-L Scorer
+        description: Implement longest common subsequence ROUGE-L and n-gram overlap F1 scores
+        required_tests:
+        - test_rouge_l_lcs_score
+        - test_rouge_n_recall
+      - id: ms_nlp_04_04
+        title: Entity Span Overlap & F1 Evaluator
+        description: Implement exact and partial span-level precision/recall/F1 metrics for NER evaluation
+        required_tests:
+        - test_exact_span_f1
+        - test_partial_span_overlap
+  - id: track_computer_vision_classical
+    title: Classical Computer Vision Kernels
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_cv_01_transforms
+      title: Array Image Transforms & Spatial Filtering
+      description: Pure NumPy/SciPy 2D image processing primitives
+      milestones:
+      - id: ms_cv_01_01
+        title: 2D Convolution & Separable Filter Engine
+        description: Implement reflect/zero padded 2D convolution, Gaussian kernel generation, and separable blur
+        required_tests:
+        - test_conv2d_identity_kernel
+        - test_separable_blur_matches
+      - id: ms_cv_01_02
+        title: Geometric Warping & Bilinear Resizer
+        description: Implement bilinear resizing, rotation, flipping, and affine coordinate mapping on NumPy arrays
+        required_tests:
+        - test_bilinear_resize_shape
+        - test_affine_rotation_bounds
+      - id: ms_cv_01_03
+        title: Color Space & Gamma Conversion Suite
+        description: Implement RGB/grayscale/HSV/YCbCr conversions and gamma correction with uint8/float safety
+        required_tests:
+        - test_rgb_hsv_roundtrip
+        - test_grayscale_luminance
+      - id: ms_cv_01_04
+        title: Histogram Equalization & CLAHE Engine
+        description: Implement global histogram equalization and contrast-limited adaptive tile equalization
+        required_tests:
+        - test_hist_eq_contrast_gain
+        - test_clahe_value_bounds
+    - id: proj_cv_02_edges
+      title: Edge, Corner & Gradient Feature Detectors
+      description: Differential operators and keypoint localization
+      milestones:
+      - id: ms_cv_02_01
+        title: Sobel, Scharr & Laplacian Gradient Ops
+        description: Implement spatial gradient magnitude, orientation histograms, and zero-crossing detection
+        required_tests:
+        - test_sobel_vertical_edge
+        - test_gradient_orientation
+      - id: ms_cv_02_02
+        title: Canny Edge Detection Pipeline
+        description: Implement Gaussian smoothing, non-maximum suppression, and dual-threshold hysteresis tracing
+        required_tests:
+        - test_canny_detects_square
+        - test_hysteresis_linking
+      - id: ms_cv_02_03
+        title: Harris & Shi-Tomasi Corner Detector
+        description: Implement structure tensor eigenvalues, corner response maps, and local maxima suppression
+        required_tests:
+        - test_harris_corner_response
+        - test_shi_tomasi_ranking
+      - id: ms_cv_02_04
+        title: Hough Line Transform Accumulator
+        description: Implement rho-theta voting accumulator, peak extraction, and line parameter recovery
+        required_tests:
+        - test_hough_recovers_line
+        - test_hough_empty_edges
+    - id: proj_cv_03_segmentation
+      title: Morphological & Segmentation Operations
+      description: Binary masks, connected components, and thresholding
+      milestones:
+      - id: ms_cv_03_01
+        title: Otsu & Adaptive Thresholding Engine
+        description: Implement global Otsu variance minimization and local mean/Gaussian adaptive binarization
+        required_tests:
+        - test_otsu_bimodal_split
+        - test_adaptive_threshold_shape
+      - id: ms_cv_03_02
+        title: Binary Morphology Operator Suite
+        description: Implement erosion, dilation, opening, closing, and morphological gradient with structuring elements
+        required_tests:
+        - test_erosion_dilation_duality
+        - test_opening_removes_noise
+      - id: ms_cv_03_03
+        title: Connected Components & Region Properties
+        description: Implement 4/8-connected labeling, area, centroid, bounding box, and eccentricity descriptors
+        required_tests:
+        - test_component_counts
+        - test_region_centroids
+      - id: ms_cv_03_04
+        title: Superpixel K-Means Color Segmentation
+        description: Implement spatial-color feature clustering and region boundary mask extraction
+        required_tests:
+        - test_kmeans_seg_clusters
+        - test_seg_label_shapes
+    - id: proj_cv_04_metrics
+      title: Visual Descriptors & Image Quality Metrics
+      description: Compact descriptors and structural similarity evaluation
+      milestones:
+      - id: ms_cv_04_01
+        title: Histogram of Oriented Gradients Descriptor
+        description: Implement cell gradient binning, block L2 normalization, and flat HOG feature extraction
+        required_tests:
+        - test_hog_vector_length
+        - test_hog_translation_robust
+      - id: ms_cv_04_02
+        title: Local Binary Pattern Texture Extractor
+        description: Implement circular neighborhood LBP encoding and normalized texture histogram descriptors
+        required_tests:
+        - test_lbp_uniform_constant
+        - test_lbp_histogram_sums_one
+      - id: ms_cv_04_03
+        title: PSNR & SSIM Image Quality Evaluator
+        description: Implement peak signal-to-noise ratio and windowed structural similarity index
+        required_tests:
+        - test_psnr_identical_inf
+        - test_ssim_identical_one
+      - id: ms_cv_04_04
+        title: Bounding Box IoU & NMS Post-Processor
+        description: Implement vectorized IoU matrix, generalized IoU, and greedy non-maximum suppression
+        required_tests:
+        - test_iou_exact_overlap
+        - test_nms_suppresses_duplicates
+  - id: track_recommender_systems
+    title: Recommender Systems & Ranking
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_rec_01_collab
+      title: Collaborative Filtering Core
+      description: Matrix factorization and neighborhood recommenders
+      milestones:
+      - id: ms_rec_01_01
+        title: User-Based & Item-Based KNN Recommender
+        description: Implement cosine/Pearson similarity matrices, shrinkage weights, and top-N rating prediction
+        required_tests:
+        - test_item_knn_topk
+        - test_knn_shrinkage_stability
+      - id: ms_rec_01_02
+        title: Truncated SVD Latent Factor Recommender
+        description: Implement mean-centered matrix factorization with latent item embeddings and unseen filtering
+        required_tests:
+        - test_svd_reconstruction_error
+        - test_svd_excludes_seen
+      - id: ms_rec_01_03
+        title: Implicit Feedback ALS Factorizer
+        description: Implement alternating least squares with confidence weighting for implicit interaction matrices
+        required_tests:
+        - test_als_loss_decreases
+        - test_als_recommendations_shape
+      - id: ms_rec_01_04
+        title: Baseline Bias & Shrinkage Predictor
+        description: Implement global mean plus regularized user/item bias decomposition baseline model
+        required_tests:
+        - test_bias_baseline_rmse
+        - test_bias_unseen_fallback
+    - id: proj_rec_02_content
+      title: Content-Based & Hybrid Rankers
+      description: Attribute vectors, session similarity, and score blending
+      milestones:
+      - id: ms_rec_02_01
+        title: TF-IDF Item Content Profile Engine
+        description: Implement user profile aggregation from interacted item feature vectors and cosine ranking
+        required_tests:
+        - test_content_profile_match
+        - test_content_zero_history
+      - id: ms_rec_02_02
+        title: Weighted & Switching Hybrid Blender
+        description: Implement normalized score blending, confidence gating, and cold-start fallback routing
+        required_tests:
+        - test_hybrid_score_blend
+        - test_hybrid_cold_start_switch
+      - id: ms_rec_02_03
+        title: Co-Occurrence & Association Rule Miner
+        description: Implement lift, confidence, and support metrics for market-basket and session recommendations
+        required_tests:
+        - test_association_support_conf
+        - test_lift_independent_one
+      - id: ms_rec_02_04
+        title: Contextual Popularity & Decay Ranker
+        description: Implement time-decayed trending popularity scoring with Wilson lower-bound smoothing
+        required_tests:
+        - test_wilson_score_bounds
+        - test_time_decay_ordering
+    - id: proj_rec_03_metrics
+      title: Ranking & Retrieval Evaluation Suite
+      description: Offline top-K ranking quality and calibration diagnostics
+      milestones:
+      - id: ms_rec_03_01
+        title: Precision@K, Recall@K & Hit Rate Metrics
+        description: Implement batch top-K relevance metrics supporting graded and binary ground truth sets
+        required_tests:
+        - test_precision_recall_at_k
+        - test_hit_rate_bounds
+      - id: ms_rec_03_02
+        title: NDCG@K, MAP@K & MRR Scorer
+        description: Implement discounted cumulative gain, mean average precision, and mean reciprocal rank
+        required_tests:
+        - test_ndcg_ideal_is_one
+        - test_mrr_first_hit_one
+      - id: ms_rec_03_03
+        title: Catalog Coverage & Novelty Evaluator
+        description: Implement item coverage ratio, Gini popularity concentration, and self-information novelty
+        required_tests:
+        - test_coverage_full_catalog
+        - test_gini_uniform_zero
+      - id: ms_rec_03_04
+        title: Temporal Leave-One-Out Split Builder
+        description: Implement leak-free per-user chronological holdout and negative sampling utilities
+        required_tests:
+        - test_temporal_split_ordering
+        - test_negative_sampling_disjoint
+    - id: proj_rec_04_rerank
+      title: Diversity, Fairness & Reranking
+      description: Post-ranking diversification and exposure balance
+      milestones:
+      - id: ms_rec_04_01
+        title: Maximal Marginal Relevance Reranker
+        description: Implement MMR diversity-relevance tradeoff reranking over candidate similarity matrices
+        required_tests:
+        - test_mmr_reduces_redundancy
+        - test_mmr_lambda_one_exact
+      - id: ms_rec_04_02
+        title: Determinantal Point Process Greedy Sampler
+        description: Implement greedy MAP DPP diversification using incremental Cholesky kernel updates
+        required_tests:
+        - test_dpp_selects_diverse_set
+        - test_dpp_respects_k
+      - id: ms_rec_04_03
+        title: Exposure Fairness & Slot Constraint Engine
+        description: Implement minimum category quota enforcement and round-robin provider interleaving
+        required_tests:
+        - test_category_quota_met
+        - test_interleaving_balance
+      - id: ms_rec_04_04
+        title: Calibrated Genre Distribution Reranker
+        description: Implement KL-divergence greedy reranking aligning recommendation mix with user history
+        required_tests:
+        - test_calibration_matches_history
+        - test_kl_divergence_nonneg
+  - id: track_graph_analytics
+    title: Graph Analytics & Network Algorithms
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_gr_01_core
+      title: Graph Representations & Traversals
+      description: Adjacency/sparse structures and classical search algorithms
+      milestones:
+      - id: ms_gr_01_01
+        title: Typed Weighted Graph Container
+        description: Implement directed/undirected graph class with CSR export, neighbor queries, and edge validation
+        required_tests:
+        - test_graph_add_query
+        - test_csr_export_shape
+      - id: ms_gr_01_02
+        title: BFS, DFS & Connected Components
+        description: Implement iterative BFS/DFS traversals, cycle detection, and weakly connected component sets
+        required_tests:
+        - test_bfs_shortest_hops
+        - test_cycle_detection
+      - id: ms_gr_01_03
+        title: Topological Sort & SCC Finder
+        description: Implement Kahn topological ordering and Tarjan strongly connected components algorithm
+        required_tests:
+        - test_toposort_valid_order
+        - test_tarjan_scc_groups
+      - id: ms_gr_01_04
+        title: Minimum Spanning Tree Engine
+        description: Implement Kruskal MST with Union-Find path compression and Prim priority-queue MST
+        required_tests:
+        - test_kruskal_prim_agree
+        - test_mst_disconnected
+    - id: proj_gr_02_paths
+      title: Shortest Paths & Flow Algorithms
+      description: Routing, reachability, and maximum flow utilities
+      milestones:
+      - id: ms_gr_02_01
+        title: Dijkstra & A* Shortest Path Solver
+        description: Implement heap-backed Dijkstra and heuristic A* path reconstruction with negative-edge guards
+        required_tests:
+        - test_dijkstra_shortest_path
+        - test_astar_matches_dijkstra
+      - id: ms_gr_02_02
+        title: Bellman-Ford & Negative Cycle Checker
+        description: Implement Bellman-Ford shortest paths and explicit negative-weight cycle extraction
+        required_tests:
+        - test_bellman_ford_negative
+        - test_detects_neg_cycle
+      - id: ms_gr_02_03
+        title: Floyd-Warshall All-Pairs Solver
+        description: Implement dense matrix all-pairs shortest distances, diameter, and radius computation
+        required_tests:
+        - test_floyd_warshall_matrix
+        - test_graph_diameter
+      - id: ms_gr_02_04
+        title: Edmonds-Karp Max Flow & Min Cut
+        description: Implement BFS augmenting-path max flow solver and reachable min-cut partition extraction
+        required_tests:
+        - test_max_flow_value
+        - test_min_cut_equals_flow
+    - id: proj_gr_03_centrality
+      title: Centrality & Influence Scoring
+      description: Ranking important nodes across directed/undirected networks
+      milestones:
+      - id: ms_gr_03_01
+        title: Power-Iteration PageRank Engine
+        description: Implement dangling-node-safe PageRank with damping factor, tolerance, and personalized priors
+        required_tests:
+        - test_pagerank_sums_to_one
+        - test_pagerank_hub_ranks_high
+      - id: ms_gr_03_02
+        title: Betweenness & Closeness Centrality
+        description: Implement Brandes exact betweenness centrality and harmonic closeness for disconnected graphs
+        required_tests:
+        - test_betweenness_star_center
+        - test_harmonic_closeness
+      - id: ms_gr_03_03
+        title: HITS Hub/Authority & Eigenvector Score
+        description: Implement HITS mutual reinforcement scoring and dominant eigenvector centrality iteration
+        required_tests:
+        - test_hits_convergence
+        - test_eigenvector_positive
+      - id: ms_gr_03_04
+        title: K-Core Decomposition & Clustering Coeff
+        description: Implement k-core peeling, triangle counting, local clustering, and global transitivity
+        required_tests:
+        - test_kcore_clique_order
+        - test_triangle_transitivity
+    - id: proj_gr_04_community
+      title: Community Detection & Link Prediction
+      description: Clustering structure and future-edge scoring
+      milestones:
+      - id: ms_gr_04_01
+        title: Label Propagation Community Detector
+        description: Implement deterministic seeded asynchronous label propagation and modularity Q evaluation
+        required_tests:
+        - test_lpa_finds_two_cliques
+        - test_modularity_bounds
+      - id: ms_gr_04_02
+        title: Spectral Graph Clustering Engine
+        description: Implement normalized graph Laplacian eigendecomposition and k-means community assignment
+        required_tests:
+        - test_laplacian_psd
+        - test_spectral_separates_clusters
+      - id: ms_gr_04_03
+        title: Heuristic Link Prediction Scorer
+        description: Implement common neighbors, Jaccard, Adamic-Adar, and preferential attachment edge scorers
+        required_tests:
+        - test_adamic_adar_weights
+        - test_jaccard_edge_score
+      - id: ms_gr_04_04
+        title: Random Walk & Personalized Node Features
+        description: Implement biased random walk sampling, transition matrices, and k-hop neighborhood stats
+        required_tests:
+        - test_random_walk_lengths
+        - test_transition_rows_sum_one
+  - id: track_numerical_optimization
+    title: Numerical Linear Algebra & Optimization
+    difficulty: ADVANCED
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_opt_01_linalg
+      title: Numerical Linear Algebra Kernels
+      description: Stable decompositions and iterative solvers in NumPy
+      milestones:
+      - id: ms_opt_01_01
+        title: Modified Gram-Schmidt & QR Solver
+        description: Implement numerically stable QR factorization and back-substitution least-squares solver
+        required_tests:
+        - test_qr_orthogonality
+        - test_qr_least_squares
+      - id: ms_opt_01_02
+        title: Cholesky & Preconditioned CG Solver
+        description: Implement Cholesky decomposition and conjugate gradient solver for SPD linear systems
+        required_tests:
+        - test_cholesky_reconstructs
+        - test_cg_matches_direct
+      - id: ms_opt_01_03
+        title: Randomized SVD Approximation Engine
+        description: Implement Halko randomized range finder and truncated SVD with error bound diagnostics
+        required_tests:
+        - test_rsvd_low_rank_error
+        - test_rsvd_output_shapes
+      - id: ms_opt_01_04
+        title: Condition Number & Stability Analyzer
+        description: Implement matrix conditioning checks, spectral radius estimation, and Tikhonov regularization
+        required_tests:
+        - test_condition_number_hilbert
+        - test_tikhonov_stabilizes
+    - id: proj_opt_02_first_order
+      title: Gradient & Adaptive Optimizers
+      description: Smooth/non-smooth optimization algorithms from scratch
+      milestones:
+      - id: ms_opt_02_01
+        title: Line-Search & Nesterov Accelerated GD
+        description: Implement Armijo backtracking line search, momentum GD, and Nesterov accelerated gradient
+        required_tests:
+        - test_armijo_decreases_loss
+        - test_nag_converges_quadratic
+      - id: ms_opt_02_02
+        title: Adam, AdamW & RMSProp Kernel Suite
+        description: Implement adaptive moment optimizers with bias correction and decoupled weight decay
+        required_tests:
+        - test_adam_minimizes_rosenbrock
+        - test_adamw_decay_applied
+      - id: ms_opt_02_03
+        title: Proximal Gradient & LASSO ISTA/FISTA
+        description: Implement soft-thresholding proximal operator, ISTA, and accelerated FISTA sparse solvers
+        required_tests:
+        - test_soft_threshold_values
+        - test_fista_recovers_sparse
+      - id: ms_opt_02_04
+        title: BFGS Quasi-Newton Optimizer
+        description: Implement inverse-Hessian BFGS updates with Wolfe curvature guard and gradient checks
+        required_tests:
+        - test_bfgs_converges_fast
+        - test_finite_diff_grad_check
+    - id: proj_opt_03_constrained
+      title: Constrained & Derivative-Free Solvers
+      description: Simplex projections, heuristics, and black-box tuning
+      milestones:
+      - id: ms_opt_03_01
+        title: Simplex & Box Constraint Projectors
+        description: Implement Euclidean projection onto probability simplex, L1/L2 balls, and box bounds
+        required_tests:
+        - test_simplex_sums_to_one
+        - test_l1_ball_projection
+      - id: ms_opt_03_02
+        title: ADMM Consensus Solver Framework
+        description: Implement alternating direction method of multipliers for regularized separable objectives
+        required_tests:
+        - test_admm_primal_dual_gap
+        - test_admm_converges
+      - id: ms_opt_03_03
+        title: Differential Evolution Global Optimizer
+        description: Implement vectorized mutation/crossover differential evolution for non-convex box problems
+        required_tests:
+        - test_de_minimizes_rastrigin
+        - test_de_respects_bounds
+      - id: ms_opt_03_04
+        title: Simulated Annealing Discrete Solver
+        description: Implement cooling schedules, Metropolis acceptance, and permutation neighborhood search
+        required_tests:
+        - test_sa_improves_objective
+        - test_sa_schedule_monotone
+    - id: proj_opt_04_montecarlo
+      title: Monte Carlo & Simulation Engines
+      description: Variance-reduced stochastic simulation and sampling
+      milestones:
+      - id: ms_opt_04_01
+        title: Importance & Stratified MC Integrator
+        description: Implement standard, stratified, and importance-sampled Monte Carlo numerical integration
+        required_tests:
+        - test_mc_integrates_gaussian
+        - test_stratified_lower_var
+      - id: ms_opt_04_02
+        title: Metropolis-Hastings MCMC Sampler
+        description: Implement random-walk Metropolis-Hastings with burn-in, thinning, and acceptance tuning
+        required_tests:
+        - test_mcmc_recovers_mean
+        - test_acceptance_rate_range
+      - id: ms_opt_04_03
+        title: Gelman-Rubin R-Hat & ESS Diagnostics
+        description: Implement multi-chain convergence R-hat, autocorrelation, and effective sample size estimators
+        required_tests:
+        - test_rhat_converged_near_one
+        - test_ess_positive_bounded
+      - id: ms_opt_04_04
+        title: Latin Hypercube Design Generator
+        description: Implement seeded Latin hypercube and scrambled grid experimental designs over arbitrary bounds
+        required_tests:
+        - test_lhs_marginal_coverage
+        - test_lhs_bounds_respected
+  - id: track_signal_processing
+    title: Signal Processing & Spectral Analysis
+    difficulty: INTERMEDIATE
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_sig_01_spectral
+      title: Spectral Analysis & FFT Utilities
+      description: Frequency-domain decomposition and windowing tools
+      milestones:
+      - id: ms_sig_01_01
+        title: Window Function Library & Leakage Metrics
+        description: Implement Hann, Hamming, Blackman, and Kaiser windows with coherent gain normalization
+        required_tests:
+        - test_window_endpoints
+        - test_window_coherent_gain
+      - id: ms_sig_01_02
+        title: Power Spectral Density & Welch Estimator
+        description: Implement periodogram and overlapping Welch PSD estimation recovering dominant frequencies
+        required_tests:
+        - test_welch_finds_sine_freq
+        - test_psd_non_negative
+      - id: ms_sig_01_03
+        title: STFT Spectrogram & Inverse Overlap-Add
+        description: Implement short-time Fourier transform magnitude spectrograms and ISTFT reconstruction
+        required_tests:
+        - test_stft_istft_roundtrip
+        - test_spectrogram_shape
+      - id: ms_sig_01_04
+        title: Cross-Correlation & Delay Estimator
+        description: Implement FFT cross-correlation and GCC-PHAT time-delay estimation between noisy signals
+        required_tests:
+        - test_xcorr_recovers_lag
+        - test_gcc_phat_accuracy
+    - id: proj_sig_02_filters
+      title: Digital Filtering & Resampling Suite
+      description: IIR/FIR filters and signal conditioning
+      milestones:
+      - id: ms_sig_02_01
+        title: FIR Windowed-Sinc Filter Designer
+        description: Implement low-pass, high-pass, and band-pass FIR kernels with linear-phase convolution
+        required_tests:
+        - test_fir_attenuates_stopband
+        - test_fir_passband_preserved
+      - id: ms_sig_02_02
+        title: Butterworth Zero-Phase Filter Wrapper
+        description: Implement second-order-section Butterworth filtering with sosfiltfilt stability guards
+        required_tests:
+        - test_butter_lowpass_clean
+        - test_butter_invalid_cutoff
+      - id: ms_sig_02_03
+        title: Savitzky-Golay & Median Denoiser
+        description: Implement polynomial smoothing and spike-removing median filters preserving peak height
+        required_tests:
+        - test_savgol_preserves_poly
+        - test_median_removes_impulse
+      - id: ms_sig_02_04
+        title: Signal Envelope & Hilbert Transform
+        description: Implement analytic signal, instantaneous amplitude envelope, and instantaneous frequency
+        required_tests:
+        - test_hilbert_envelope_constant
+        - test_inst_frequency
+    - id: proj_sig_03_features
+      title: Audio & Sensor Feature Extraction
+      description: Filterbanks, cepstral features, and rhythm descriptors
+      milestones:
+      - id: ms_sig_03_01
+        title: Mel Filterbank & Log-Mel Spectrogram
+        description: Implement Hz-to-Mel triangular filterbank matrices and log-compressed spectral frames
+        required_tests:
+        - test_mel_filterbank_shape
+        - test_hz_mel_roundtrip
+      - id: ms_sig_03_02
+        title: DCT & MFCC Feature Pipeline
+        description: Implement Type-II DCT cepstral coefficient extraction with delta and delta-delta derivatives
+        required_tests:
+        - test_mfcc_output_shape
+        - test_mfcc_delta_alignment
+      - id: ms_sig_03_03
+        title: Spectral Shape Descriptor Suite
+        description: Implement spectral centroid, bandwidth, rolloff, flatness, and zero-crossing rate extractors
+        required_tests:
+        - test_spectral_centroid_tone
+        - test_zcr_bounds
+      - id: ms_sig_03_04
+        title: Peak Finder & Prominence Scorer
+        description: Implement minimum-distance, height, and prominence peak detection for periodic sensors
+        required_tests:
+        - test_peak_finder_spacing
+        - test_peak_prominence
+    - id: proj_sig_04_wavelets
+      title: Multi-Resolution & Compression Tools
+      description: Haar/DWT decompositions and compact signal coding
+      milestones:
+      - id: ms_sig_04_01
+        title: Haar Discrete Wavelet Transform
+        description: Implement 1D multi-level Haar DWT and exact inverse reconstruction with padding safety
+        required_tests:
+        - test_haar_roundtrip_exact
+        - test_haar_multilevel_lengths
+      - id: ms_sig_04_02
+        title: Wavelet Threshold Denoising Engine
+        description: Implement VisuShrink universal threshold soft/hard wavelet coefficient shrinkage
+        required_tests:
+        - test_wavelet_denoise_snr_gain
+        - test_threshold_nonneg
+      - id: ms_sig_04_03
+        title: Spectral Entropy & Hjorth Parameters
+        description: Implement Shannon spectral entropy plus Hjorth activity, mobility, and complexity features
+        required_tests:
+        - test_entropy_white_vs_sine
+        - test_hjorth_positive
+      - id: ms_sig_04_04
+        title: Run-Length & Delta Signal Encoder
+        description: Implement lossless delta and run-length compression/decompression for sparse telemetry streams
+        required_tests:
+        - test_rle_roundtrip
+        - test_delta_roundtrip
+  - id: track_reinforcement_learning
+    title: Reinforcement Learning Primitives
+    difficulty: ADVANCED
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_rl_01_bandits
+      title: Multi-Armed Bandits & Exploration
+      description: Online sequential decision making algorithms
+      milestones:
+      - id: ms_rl_01_01
+        title: Epsilon-Greedy & Optimistic Bandit Engine
+        description: Implement stationary/non-stationary epsilon-greedy agents with regret and reward tracking
+        required_tests:
+        - test_egreedy_prefers_best
+        - test_regret_sublinear
+      - id: ms_rl_01_02
+        title: UCB1 & KL-UCB Bandit Algorithms
+        description: Implement upper confidence bound exploration strategies with deterministic reproducibility
+        required_tests:
+        - test_ucb1_explores_all_arms
+        - test_ucb1_identifies_optimal
+      - id: ms_rl_01_03
+        title: Thompson Sampling Beta/Gaussian Bandits
+        description: Implement Bayesian posterior-sampling bandits for Bernoulli and Gaussian reward arms
+        required_tests:
+        - test_thompson_beta_converges
+        - test_thompson_gaussian
+      - id: ms_rl_01_04
+        title: Contextual LinUCB Bandit Policy
+        description: Implement disjoint linear UCB ridge-regression arm updates and confidence-width scoring
+        required_tests:
+        - test_linucb_updates_matrices
+        - test_linucb_selects_action
+    - id: proj_rl_02_mdp
+      title: Tabular MDPs & Dynamic Programming
+      description: Exact planning algorithms on discrete environments
+      milestones:
+      - id: ms_rl_02_01
+        title: GridWorld & Discrete MDP Specification
+        description: Implement typed transition tensor MDP environment with seeded step, reset, and reward dynamics
+        required_tests:
+        - test_mdp_transition_probs
+        - test_gridworld_boundaries
+      - id: ms_rl_02_02
+        title: Policy Evaluation & Policy Iteration
+        description: Implement iterative Bellman expectation evaluation and greedy policy improvement convergence
+        required_tests:
+        - test_policy_eval_converges
+        - test_policy_iteration_optimal
+      - id: ms_rl_02_03
+        title: Value Iteration & Bellman Residual Solver
+        description: Implement optimal Bellman backup solver with gamma discounting and max-norm stopping
+        required_tests:
+        - test_value_iteration_matches_pi
+        - test_bellman_residual_small
+      - id: ms_rl_02_04
+        title: Action-Value Q-Function & Advantage Utils
+        description: Implement V-to-Q expansion, advantage calculation, and stochastic policy entropy metrics
+        required_tests:
+        - test_advantage_zero_mean
+        - test_policy_entropy_bounds
+    - id: proj_rl_03_td
+      title: Model-Free Temporal Difference Control
+      description: Monte Carlo, SARSA, and Q-learning agents
+      milestones:
+      - id: ms_rl_03_01
+        title: First-Visit Monte Carlo Control
+        description: Implement episodic return-to-go calculation with incremental averaging and epsilon-soft policy
+        required_tests:
+        - test_mc_return_discounting
+        - test_mc_improves_reward
+      - id: ms_rl_03_02
+        title: Tabular Q-Learning & Double Q-Learning
+        description: Implement off-policy TD control and Double-Q maximization-bias mitigation
+        required_tests:
+        - test_q_learning_solves_grid
+        - test_double_q_updates
+      - id: ms_rl_03_03
+        title: SARSA & Expected SARSA Agents
+        description: Implement on-policy TD control with expected-value backups and decaying exploration schedules
+        required_tests:
+        - test_sarsa_updates_values
+        - test_expected_sarsa_stable
+      - id: ms_rl_03_04
+        title: TD(Lambda) Eligibility Trace Engine
+        description: Implement accumulating and replacing eligibility traces for multi-step credit assignment
+        required_tests:
+        - test_trace_decay_values
+        - test_trace_reset_episode
+    - id: proj_rl_04_buffers
+      title: Experience Replay & Offline Evaluation
+      description: Memory structures and off-policy estimators
+      milestones:
+      - id: ms_rl_04_01
+        title: Ring-Buffer Uniform Experience Replay
+        description: Implement fixed-capacity NumPy transition ring buffer with wrap-around and batch sampling
+        required_tests:
+        - test_replay_wraparound
+        - test_replay_batch_shapes
+      - id: ms_rl_04_02
+        title: SumTree Prioritized Experience Replay
+        description: Implement binary SumTree proportional priority sampling with importance-sampling weights
+        required_tests:
+        - test_sumtree_prefix_sample
+        - test_per_is_weights
+      - id: ms_rl_04_03
+        title: GAE Generalized Advantage Estimator
+        description: Implement reverse-time GAE-lambda advantage and discounted return targets for trajectories
+        required_tests:
+        - test_gae_lambda_zero_td
+        - test_gae_terminal_mask
+      - id: ms_rl_04_04
+        title: Off-Policy IPS & Doubly Robust Evaluator
+        description: Implement importance sampling, weighted IPS, and doubly robust policy value estimators
+        required_tests:
+        - test_ips_unbiased_identical
+        - test_dr_finite_variance
+  - id: track_causal_inference
+    title: Causal Inference & Uplift Modeling
+    difficulty: ADVANCED
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_ci_01_propensity
+      title: Propensity Scoring & Weighting
+      description: Observational adjustment with scikit-learn estimators
+      milestones:
+      - id: ms_ci_01_01
+        title: Propensity Score Estimator & Overlap Check
+        description: Implement calibrated propensity scoring, positivity clipping, and common-support diagnostics
+        required_tests:
+        - test_propensity_bounds
+        - test_overlap_diagnostic
+      - id: ms_ci_01_02
+        title: IPW & Stabilized Weighting ATE Estimator
+        description: Implement inverse probability weighting, Hajek normalization, and effective sample size
+        required_tests:
+        - test_ipw_recovers_ate
+        - test_hajek_stability
+      - id: ms_ci_01_03
+        title: Covariate Balance SMD Diagnostic Suite
+        description: Implement standardized mean differences, variance ratios, and Love-plot balance summary data
+        required_tests:
+        - test_smd_zero_identical
+        - test_balance_improves_weighted
+      - id: ms_ci_01_04
+        title: Nearest-Neighbor Propensity Matcher
+        description: Implement caliper-constrained greedy matching with/without replacement and matched-pair ATE
+        required_tests:
+        - test_caliper_filters_far
+        - test_matching_recovers_ate
+    - id: proj_ci_02_doubly
+      title: Doubly Robust & Meta-Learners
+      description: Conditional average treatment effect (CATE) estimation
+      milestones:
+      - id: ms_ci_02_01
+        title: AIPW Doubly Robust ATE Estimator
+        description: Implement augmented IPW with K-fold cross-fitting and analytic influence-function SE
+        required_tests:
+        - test_aipw_consistent
+        - test_cross_fit_no_leak
+      - id: ms_ci_02_02
+        title: S-Learner & T-Learner CATE Framework
+        description: Implement plug-in treatment effect meta-learners wrapping any scikit-learn regressor
+        required_tests:
+        - test_s_learner_cate_shape
+        - test_t_learner_recovers_effect
+      - id: ms_ci_02_03
+        title: X-Learner Heterogeneous Effect Estimator
+        description: Implement Kunzel X-learner with imputed effects and propensity-weighted blending
+        required_tests:
+        - test_x_learner_imbalanced
+        - test_x_learner_output_shape
+      - id: ms_ci_02_04
+        title: R-Learner Orthogonalized CATE Engine
+        description: Implement Robinson residual-on-residual transformation estimating heterogeneous slopes
+        required_tests:
+        - test_r_learner_orthogonality
+        - test_r_learner_accuracy
+    - id: proj_ci_03_quasi
+      title: Quasi-Experimental Identification
+      description: Panel and discontinuity causal estimators
+      milestones:
+      - id: ms_ci_03_01
+        title: Difference-in-Differences Estimator
+        description: Implement canonical 2x2 DiD, clustered SE approximation, and parallel-trend pre-test
+        required_tests:
+        - test_did_recovers_jump
+        - test_parallel_trend_check
+      - id: ms_ci_03_02
+        title: Sharp Regression Discontinuity Engine
+        description: Implement local linear kernel regression around cutoff with triangular kernel weighting
+        required_tests:
+        - test_rdd_recovers_discontinuity
+        - test_rdd_zero_effect
+      - id: ms_ci_03_03
+        title: Two-Stage Least Squares IV Estimator
+        description: Implement 2SLS instrumental variables regression with first-stage F-statistic weak-IV check
+        required_tests:
+        - test_2sls_removes_bias
+        - test_first_stage_f_stat
+      - id: ms_ci_03_04
+        title: Synthetic Control Weight Optimizer
+        description: Implement constrained simplex donor weights minimizing pre-treatment RMSPE via SciPy
+        required_tests:
+        - test_synth_weights_simplex
+        - test_synth_recovers_gap
+    - id: proj_ci_04_uplift
+      title: Uplift Evaluation & Sensitivity Analysis
+      description: Targeting curves and unobserved confounding bounds
+      milestones:
+      - id: ms_ci_04_01
+        title: Uplift Curve & Qini Coefficient Scorer
+        description: Implement cumulative uplift, Qini curve arrays, and normalized AUUC evaluation metrics
+        required_tests:
+        - test_qini_random_near_zero
+        - test_qini_oracle_positive
+      - id: ms_ci_04_02
+        title: Rosenbaum Bounds Sensitivity Analyzer
+        description: Implement gamma confounding sensitivity intervals quantifying robustness of matched findings
+        required_tests:
+        - test_rosenbaum_gamma_one
+        - test_bounds_widen_with_gamma
+      - id: ms_ci_04_03
+        title: E-Value Unmeasured Confounding Metric
+        description: Implement Ding-VanderWeele E-value calculator for risk ratios and point/CI estimates
+        required_tests:
+        - test_e_value_null_is_one
+        - test_e_value_monotonic
+      - id: ms_ci_04_04
+        title: Placebo & Refutation Test Harness
+        description: Implement random treatment permutation and dummy-outcome refutation sanity checks
+        required_tests:
+        - test_placebo_centered_zero
+        - test_refutation_flags_bias
+  - id: track_data_quality_governance
+    title: Data Quality, Governance & Privacy
+    difficulty: ADVANCED
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_dq_01_expectations
+      title: Declarative Data Expectations Engine
+      description: Composable rule validation over pandas and Arrow tables
+      milestones:
+      - id: ms_dq_01_01
+        title: Column Null, Unique & Set Validator
+        description: Implement declarative null-rate, uniqueness, allowed-value, and regex expectations with reports
+        required_tests:
+        - test_null_rate_expectation
+        - test_allowed_set_violation
+      - id: ms_dq_01_02
+        title: Range, Quantile & Correlation Rules
+        description: Implement numeric bounds, quantile drift checks, and inter-column monotonic invariant rules
+        required_tests:
+        - test_quantile_rule_pass_fail
+        - test_column_invariant_check
+      - id: ms_dq_01_03
+        title: Referential Integrity & Cross-Table Check
+        description: Implement foreign-key coverage, orphan row counts, and composite key duplicate detection
+        required_tests:
+        - test_fk_orphan_detection
+        - test_composite_key_unique
+      - id: ms_dq_01_04
+        title: Validation Suite Runner & JSON Reporter
+        description: Implement batched expectation runner emitting structured pass/fail severity summaries
+        required_tests:
+        - test_suite_summary_counts
+        - test_suite_json_serializable
+    - id: proj_dq_02_drift
+      title: Distribution Shift & Statistical Monitors
+      description: Multivariate and univariate dataset comparison tools
+      milestones:
+      - id: ms_dq_02_01
+        title: Jensen-Shannon & Wasserstein Drift Suite
+        description: Implement discrete JS divergence, Earth Mover distance, and Total Variation drift checks
+        required_tests:
+        - test_js_identical_zero
+        - test_wasserstein_shift
+      - id: ms_dq_02_02
+        title: Chi-Square Categorical Drift Detector
+        description: Implement smoothed contingency chi-square tests handling unseen categories safely
+        required_tests:
+        - test_cat_drift_unseen_safe
+        - test_cat_drift_identical
+      - id: ms_dq_02_03
+        title: Maximum Mean Discrepancy Kernel Test
+        description: Implement RBF-kernel unbiased MMD^2 two-sample shift statistic with permutation p-values
+        required_tests:
+        - test_mmd_same_dist_low
+        - test_mmd_shifted_dist_high
+      - id: ms_dq_02_04
+        title: Classifier Two-Sample Test Harness
+        description: Implement cross-validated logistic/tree domain-classifier AUC drift detector with feature attribution
+        required_tests:
+        - test_c2st_same_near_half
+        - test_c2st_shifted_high_auc
+    - id: proj_dq_03_lineage
+      title: Metadata Catalog & Data Lineage Tools
+      description: Schema diffing, hashing, and DAG lineage tracking
+      milestones:
+      - id: ms_dq_03_01
+        title: Semantic Schema Diff & Compatibility Checker
+        description: Implement breaking/non-breaking schema evolution diffs (added, dropped, widened, narrowed types)
+        required_tests:
+        - test_schema_diff_breaking
+        - test_schema_diff_compatible
+      - id: ms_dq_03_02
+        title: Deterministic Dataset Fingerprinter
+        description: Implement order-independent row/schema SHA-256 dataset versioning fingerprints
+        required_tests:
+        - test_fingerprint_reproducible
+        - test_fingerprint_detects_edit
+      - id: ms_dq_03_03
+        title: Column-Level Lineage DAG Resolver
+        description: Implement upstream impact and downstream dependency tracing across transformation nodes
+        required_tests:
+        - test_upstream_downstream_trace
+        - test_lineage_cycle_guard
+      - id: ms_dq_03_04
+        title: Freshness & SLA Alert Evaluator
+        description: Implement partition recency, completeness ratios, and multi-tier SLA breach summaries
+        required_tests:
+        - test_freshness_sla_breach
+        - test_sla_healthy_pass
+    - id: proj_dq_04_privacy
+      title: Privacy Masking & Synthetic Tabular Data
+      description: De-identification, differential privacy, and safe fixtures
+      milestones:
+      - id: ms_dq_04_01
+        title: PII Pattern Detector & Redaction Engine
+        description: Implement regex/Luhn detection and deterministic salted hashing for emails, phones, and IDs
+        required_tests:
+        - test_pii_detection_redacts
+        - test_salted_hash_stable
+      - id: ms_dq_04_02
+        title: K-Anonymity & L-Diversity Auditor
+        description: Implement quasi-identifier equivalence class checks, k-anonymity violations, and l-diversity
+        required_tests:
+        - test_k_anonymity_pass_fail
+        - test_l_diversity_counts
+      - id: ms_dq_04_03
+        title: Laplace & Gaussian DP Mechanism Suite
+        description: Implement epsilon/delta calibrated noise addition and privacy-budget ledger accounting
+        required_tests:
+        - test_laplace_noise_scale
+        - test_budget_ledger_exhaust
+      - id: ms_dq_04_04
+        title: Gaussian Copula Tabular Synthesizer
+        description: Implement correlation-preserving synthetic numeric/categorical DataFrame generator
+        required_tests:
+        - test_copula_preserves_corr
+        - test_synthetic_dtypes_match
+  - id: track_ml_systems_reliability
+    title: ML Systems, Feature Stores & Serving
+    difficulty: PRODUCTION
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_sys_01_features
+      title: Lightweight Feature Store Primitives
+      description: Point-in-time joins, feature registry, and caching
+      milestones:
+      - id: ms_sys_01_01
+        title: Point-in-Time As-Of Join Engine
+        description: Implement leak-free temporal entity feature join matching latest valid feature timestamp
+        required_tests:
+        - test_asof_no_future_rows
+        - test_asof_ttl_expiration
+      - id: ms_sys_01_02
+        title: Feature Definition Registry & Validator
+        description: Implement typed feature views, entity keys, owner metadata, and duplicate name guards
+        required_tests:
+        - test_registry_register_lookup
+        - test_registry_rejects_dup
+      - id: ms_sys_01_03
+        title: In-Memory TTL LRU Feature Cache
+        description: Implement bounded LRU cache with monotonic TTL expiration, hit/miss ratios, and eviction stats
+        required_tests:
+        - test_lru_eviction_order
+        - test_ttl_expiry_miss
+      - id: ms_sys_01_04
+        title: Parquet Offline Snapshot Store
+        description: Implement partitioned PyArrow feature snapshot writer, reader, and version listing helpers
+        required_tests:
+        - test_snapshot_write_read
+        - test_snapshot_version_list
+    - id: proj_sys_02_registry
+      title: Model Registry & Experiment Tracker
+      description: Local artifact metadata, lineage, and promotion gates
+      milestones:
+      - id: ms_sys_02_01
+        title: Content-Addressed Artifact Metadata Store
+        description: Implement SHA-256 artifact registration, tags, parameter snapshots, and JSON manifest IO
+        required_tests:
+        - test_artifact_hash_dedup
+        - test_manifest_roundtrip
+      - id: ms_sys_02_02
+        title: Stage Promotion & Rollback State Machine
+        description: Implement validated model stage transitions (staging/production/archived) with audit history
+        required_tests:
+        - test_stage_promotion_valid
+        - test_rollback_restores_prev
+      - id: ms_sys_02_03
+        title: Champion-Challenger Comparison Harness
+        description: Implement paired metric delta gating, latency guardrails, and promotion decision reports
+        required_tests:
+        - test_challenger_wins_promotes
+        - test_latency_regression_blocks
+      - id: ms_sys_02_04
+        title: Experiment Run Comparator & Leaderboard
+        description: Implement multi-run hyperparameter/metric aggregation, Pareto frontier, and best-run selection
+        required_tests:
+        - test_pareto_frontier_points
+        - test_leaderboard_sort_order
+    - id: proj_sys_03_serving
+      title: Serving Reliability & Traffic Routing
+      description: FastAPI utilities, batching, and resilient routing
+      milestones:
+      - id: ms_sys_03_01
+        title: Micro-Batching Request Aggregator
+        description: Implement size/timeout bounded batch grouping and result fan-out preserving request IDs
+        required_tests:
+        - test_batch_preserves_order
+        - test_batch_flushes_on_limit
+      - id: ms_sys_03_02
+        title: Deterministic Canary & Shadow Router
+        description: Implement consistent hash traffic splitting across model versions with rollout percentages
+        required_tests:
+        - test_canary_ratio_approx
+        - test_canary_sticky_user_id
+      - id: ms_sys_03_03
+        title: Circuit Breaker & Retry Policy Engine
+        description: Implement closed/open/half-open circuit breaker with bounded exponential backoff jitter
+        required_tests:
+        - test_circuit_opens_on_failures
+        - test_half_open_recovers
+      - id: ms_sys_03_04
+        title: Token-Bucket Rate Limiter Middleware
+        description: Implement thread-safe per-client token bucket limiter returning retry-after intervals
+        required_tests:
+        - test_bucket_allows_burst
+        - test_bucket_throttles_excess
+    - id: proj_sys_04_observability
+      title: Observability & SLO Monitoring
+      description: Latency histograms, telemetry aggregation, and alerting
+      milestones:
+      - id: ms_sys_04_01
+        title: Streaming Reservoir & T-Digest Percentiles
+        description: Implement bounded-memory p50/p95/p99 latency tracking with mergeable snapshot support
+        required_tests:
+        - test_percentile_accuracy
+        - test_reservoir_bounded
+      - id: ms_sys_04_02
+        title: Prometheus Text Format Metric Exporter
+        description: Implement Counter, Gauge, and Histogram metric registries emitting valid Prometheus exposition text
+        required_tests:
+        - test_prometheus_exposition
+        - test_histogram_bucket_counts
+      - id: ms_sys_04_03
+        title: Error Budget & Burn-Rate Alert Engine
+        description: Implement SLO availability targets, burn-rate windows, and multi-severity alert evaluation
+        required_tests:
+        - test_burn_rate_triggers_alert
+        - test_healthy_slo_ok
+      - id: ms_sys_04_04
+        title: Prediction Audit Logger & Replay Checker
+        description: Implement JSONL prediction logging with schema verification and deterministic replay comparison
+        required_tests:
+        - test_audit_log_roundtrip
+        - test_replay_flags_mismatch
+  - id: track_responsible_ai
+    title: Responsible AI, Calibration & Robustness
+    difficulty: ADVANCED
+    prerequisites:
+    - track_data_science
+    projects:
+    - id: proj_rai_01_fairness
+      title: Fairness & Disparity Metrics Suite
+      description: Group fairness evaluation across protected attributes
+      milestones:
+      - id: ms_rai_01_01
+        title: Demographic Parity & Disparate Impact
+        description: Implement selection-rate gap, disparate impact ratio, and 80%-rule compliance reporting
+        required_tests:
+        - test_parity_equal_rates
+        - test_disparate_impact_flag
+      - id: ms_rai_01_02
+        title: Equalized Odds & Opportunity Evaluator
+        description: Implement per-group TPR/FPR gap analysis, worst-group recall, and confusion breakdown
+        required_tests:
+        - test_equalized_odds_gaps
+        - test_worst_group_metric
+      - id: ms_rai_01_03
+        title: Predictive Parity & Group Calibration
+        description: Implement group-wise PPV parity, Brier gap, and subgroup expected calibration error
+        required_tests:
+        - test_ppv_parity_check
+        - test_subgroup_ece_bounds
+      - id: ms_rai_01_04
+        title: Intersectional Slice Performance Auditor
+        description: Implement multi-attribute slice discovery identifying underperforming cohorts above min support
+        required_tests:
+        - test_slice_discovery_support
+        - test_slice_ranks_worst
+    - id: proj_rai_02_mitigation
+      title: Bias Mitigation & Threshold Optimization
+      description: Pre- and post-processing fairness adjustments
+      milestones:
+      - id: ms_rai_02_01
+        title: Reweighing Pre-Processing Transformer
+        description: Implement Kamiran-Calders inverse-group-target sample weight computation balancing groups
+        required_tests:
+        - test_reweighing_balances_ratio
+        - test_weights_positive_norm
+      - id: ms_rai_02_02
+        title: Group-Specific Threshold Optimizer
+        description: Implement optimal per-group decision thresholds maximizing utility subject to parity constraints
+        required_tests:
+        - test_threshold_reduces_gap
+        - test_threshold_bounds_valid
+      - id: ms_rai_02_03
+        title: Reject Option Classification Wrapper
+        description: Implement uncertainty-band post-processing adjusting borderline predictions near decision boundary
+        required_tests:
+        - test_roc_band_only_modified
+        - test_roc_improves_parity
+      - id: ms_rai_02_04
+        title: Model Card Structured Generator
+        description: Implement typed model card schema serialization summarizing intended use, slices, and limits
+        required_tests:
+        - test_model_card_markdown
+        - test_model_card_validation
+    - id: proj_rai_03_uncertainty
+      title: Calibration & Uncertainty Quantification
+      description: Conformal prediction and probability calibration
+      milestones:
+      - id: ms_rai_03_01
+        title: Platt & Temperature Scaling Calibrator
+        description: Implement binary Platt logistic scaling and multiclass temperature scaling minimizing log-loss
+        required_tests:
+        - test_temp_scaling_lowers_nll
+        - test_platt_monotonic
+      - id: ms_rai_03_02
+        title: Isotonic & Beta Calibration Utilities
+        description: Implement out-of-fold probability calibration, ECE, MCE, and reliability diagram bin exports
+        required_tests:
+        - test_ece_perfect_zero
+        - test_reliability_bin_counts
+      - id: ms_rai_03_03
+        title: Split Conformal Regression Intervals
+        description: Implement distribution-free conformal prediction intervals guaranteeing finite-sample coverage
+        required_tests:
+        - test_conformal_coverage
+        - test_adaptive_interval_width
+      - id: ms_rai_03_04
+        title: Conformal Classification Prediction Sets
+        description: Implement LAC and APS conformal set predictors returning calibrated label sets and efficiency
+        required_tests:
+        - test_conformal_set_coverage
+        - test_set_non_empty
+    - id: proj_rai_04_robustness
+      title: Robustness, Sensitivity & Guardrail Testing
+      description: Stress testing and adversarial sanity harnesses
+      milestones:
+      - id: ms_rai_04_01
+        title: Perturbation & Noise Stress Tester
+        description: Implement Gaussian, dropout, scaling, and label-flip stress benchmarks tracking score decay
+        required_tests:
+        - test_noise_stress_curve
+        - test_zero_noise_exact
+      - id: ms_rai_04_02
+        title: Input Sanitization & Schema Guardrail
+        description: Implement NaN/Inf/extreme-value clipping, range checks, and safe fallback prediction policies
+        required_tests:
+        - test_guardrail_blocks_inf
+        - test_guardrail_clips_outliers
+      - id: ms_rai_04_03
+        title: Monotonicity & Invariance Test Suite
+        description: Implement directional monotonicity and feature-permutation invariance checks for black-box models
+        required_tests:
+        - test_monotonic_pass_linear
+        - test_monotonic_catches_violation
+      - id: ms_rai_04_04
+        title: Prompt & Text Injection Risk Scanner
+        description: Implement rule/heuristic scoring for instruction override patterns, encoded payloads, and PII leaks
+        required_tests:
+        - test_scanner_flags_injection
+        - test_scanner_clean_benign
